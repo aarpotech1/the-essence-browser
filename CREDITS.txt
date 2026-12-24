@@ -1,0 +1,33 @@
+CREDITS — THE ESSENCE BROWSER · FINAL BUILD — December 23, 2026
+=====================================================================
+Every person and project whose work helped build her, named with
+what they gave and under what license. Nobody's work rides in her
+unnamed. (The Captain's acknowledgment law, Dec 23, 2026.)
+
+This CREDITS roll stands as the FINAL BUILD's credits.
+
+THE MAKERS
+  Captain Rick of AARPOTECH — design, direction, and the word on
+  every build; his picture is her home-screen icon, by his order.
+  Sunny at the desk — build and papers.
+
+LANGUAGES & PLATFORMS — THANKED BY NAME
+  The W3C Web App Manifest and Apple's apple-touch-icon — the two
+  roads her PUT ESSENCE ON YOUR SCREEN door walks (2.1).
+  HTML, CSS, and JavaScript — the open web standards (W3C / WHATWG)
+  she is written in.
+  Python — the Python Software Foundation and the Python community;
+  her installer road is built in it.
+
+TESTERS
+  (Open — names land here as the tester call brings them in. The
+  Captain's promise: testers whose reports land in the build are
+  mentioned in the final build for their attributes.)
+
+DESIGN HELP
+  (Open — the same promise, for design help that lands.)
+
+THE HOUSE'S OWN WORK
+  A free browser with no Big Brother on her — the Captain's creed.
+  2.0 stood 62/62 checks at her build; 2.1 added one door and nothing
+  else, proven byte-for-byte against her 2.0 master.

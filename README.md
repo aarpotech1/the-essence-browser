@@ -97,3 +97,9 @@ AARPOTECH (est. 2002), Lansing, Michigan.
 Shop the eBay store: https://ebay.io/m/9rgzm8
 A little donation helps: https://gofund.me/7d165f8b
 Cash App: $Dontgiveup66
+
+---
+
+## FINAL BUILD — December 23, 2026
+
+By the Captain's designation (Dec 23, 2026): the Essence Browser as she stands today — **2.1** with the PUT ESSENCE ON YOUR SCREEN door, tonight's compiled notes (`COMPILED-NOTES.txt`) and the credits roll folded into her papers — is the **FINAL BUILD AS OF TODAY, December 23, 2026**. Her number stays 2.1: the +0.1 papers work folds into this designation instead of a new number. The Testers and Design help sections of her credits stay open for the names the tester call brings in.

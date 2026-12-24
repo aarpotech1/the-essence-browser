@@ -1,3 +1,5 @@
+FINAL BUILD — December 23, 2026. This CREDITS roll stands as the final build's credits.
+
 # CREDITS — The Essence Browser
 
 The acknowledgment roll of the Essence Browser, kept under the Captain's
