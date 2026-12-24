@@ -1,0 +1,18 @@
+THE ESSENCE BROWSER — FULL BUILD STATUS
+
+At Rick's word, 2026-12-23:
+
+- The current Essence Browser build was recompiled (exported from the
+  live Space: Stanley Do-Right search engine patch, pinned sidebar,
+  compact add-on buttons, Captain Rick's Weather Monitor) and
+  published as the DEMO to the public repo
+  github.com/aarpotech1/essence-browser-demo (index.html).
+- The FULL build is held on the side, private. No full-version repo
+  or files were created or pushed.
+- Price: NONE. Rick decided Dec 23, 2026 — "In the browser we'll
+  just give it away free." The browser is given away FREE: the demo
+  is free and the browser is free. The demo README now says so.
+- The FULL build is still held on the side, private, unless Rick
+  says to publish it.
+
+AARPOTECH

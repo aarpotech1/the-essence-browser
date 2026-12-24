@@ -1,0 +1,83 @@
+ESSENCE BROWSER — NAKED FRONT BUILD NOTE
+Dec 23, 2026 — Rick's explicit order and explicit approval to edit the master file.
+
+WHAT RICK ORDERED
+"The browser completely naked — everything put into the settings. You go up to
+settings and check all your stuff, and put what you want on the toolbar, so the
+browser is completely clean on top except for the search engines. You go into
+settings and scroll down to whatever you want to put on the toolbar. Cool, clean
+and simple."
+
+WHAT THE FACE CARRIES NOW (and nothing else)
+- The tab strip and the working toolbar (back / forward / reload / address bar).
+- ONE Settings button (the old Menu button, relabeled ⚙ Settings).
+- The front search on the start view: "Ask Stanley Do-Right — he answers first…"
+- The Navigational Chart engine row, six chips: Google — home base, Bing,
+  DuckDuckGo, Yahoo, Brave, Startpage. No chip lit = Stanley answers from his own
+  brain. Light a chip and the search goes straight out through that engine
+  (results land in the browse window). Tap the lit chip again to hand it back
+  to Stanley. The pick is remembered on the device.
+- The slim user toolbar under the address bar — ONLY what Rick pins in Settings.
+  With nothing pinned it isn't there at all.
+
+WHAT CAME OFF THE FACE (moved, not removed)
+- The add-on strip (Stanley / Defender / E-Player / VLC / Weather / Bandwidth /
+  Sidebar / Update / DirectX buttons) — display:none; every action lives in
+  Settings now.
+- The bookmarks bar (8 links) — same: all in Settings.
+- The floating "Menu" pill at the bottom — gone; the one Settings button is it.
+
+SETTINGS (the old Menu drawer, rebuilt)
+- Heading: "Settings — everything lives in here."
+- "Your toolbar" builder: a scrollable list of 23 items, each with a pin
+  checkbox + its name + an Open button/link. Check = rides on the front
+  toolbar. Uncheck = comes off. Nothing is ever deleted.
+  The 23: Stanley Do-Right · Colors & Teams · AARPOTECH Theater · All the
+  Stores · Music Player · VLC Player · Weather Monitor · Bandwidth Meter ·
+  E-Player & Add-on Shelf · 45 Countries · Speed Dial · About & License ·
+  Add-ons & Pinned Sidebar · Microsoft Defender · Update — Latest Patch ·
+  DirectX Guide · Instagram @aarpotech1 · Brought to You by Essence (FB group)
+  · eBay Storefront · Printify Merch — rmet2291 · GitHub — aarpotech1 ·
+  GoFundMe · VLC — videolan.org.
+- Below it, the existing "Open anything" panel grid works exactly as before.
+- Pins persist in localStorage under "essenceFrontTools" (engine pick under
+  "essenceFrontEngine") — keys chosen to survive the Tabs Clear on Exit wipe,
+  which only clears tab/history keys. Verified: a reload rebuilds the toolbar
+  from the saved pins and re-checks the boxes.
+
+NOTES / HONEST EDGES
+- This master (Dec 23, 16:35 sync copy) predates the System Flow / Deck Clock
+  additions that exist only in the live Space copy — they are not in this file,
+  so they are not in this Settings list. If the parent folds them into the
+  master later, they get rows the same way (one ITEMS entry each).
+- The hero's older engine select (in the About panel) keeps its original five
+  engines; the six-engine Chart row lives on the front, per the order.
+- Rearrangement only: every panel, dock and link that existed still opens and
+  works from Settings or the pinned toolbar (harness-proved for Weather and
+  Stanley end-to-end; panels all ride the same __openPanel door as before).
+
+VERIFICATION (Node + jsdom harness, counted)
+41 checks, 41 passed, 0 failed:
+- Face: strip/bookmarks/pill display:none · front search in #view-start ·
+  exactly 6 engine chips in order · Google labeled home base · top button
+  reads Settings · user toolbar hidden with no pins.
+- Settings: drawer opens · 23 rows, each checkbox + Open · coverage spot-checks
+  for Stanley, Weather, Bandwidth, E-Player, Countries, Defender, Update,
+  eBay, GoFundMe, GitHub, Add-ons.
+- Toolbar: pin Weather → 1 item + persisted · its button opens the real
+  Weather panel with wxDock inside · unpin → toolbar gone.
+- Panels from Settings: Open → Stanley panel active with stanDock inside.
+- Search: Stanley mode delivers the question to Stanley (stanYou) · Brave
+  chip lights, search lands in browse frame at search.brave.com, browse view
+  active · tapping the lit chip returns to Stanley.
+- Persistence: fresh load seeded with pins rebuilds a 2-item toolbar
+  (Weather button + eBay link) and checks the right boxes.
+Informational only: one jsdom-environment error ("fetch is not defined") from
+the Weather Monitor's NWS read inside the sandbox — real browsers have fetch;
+not introduced by this patch.
+
+FILES EDITED (all three kept identical, md5 74003cce081e5fa5a9071df849f5fae6)
+- ~/workspace/essence-browser-sync-20261223163534/index.html (6,286,438 → 6,301,192 B)
+- ~/workspace/essence-browser-sync-20261223163534/the-essence-browser.html (synced copy)
+- ~/workspace/your_files/the-essence-browser/the-essence-browser.html (synced copy)
+No Space edit, no GitHub push — the parent routes those.

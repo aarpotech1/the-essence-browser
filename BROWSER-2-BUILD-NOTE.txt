@@ -1,0 +1,70 @@
+ESSENCE BROWSER 2.0 — BUILD NOTE
+AARPOTECH — Dec 23, 2026
+
+The Essence Browser is now 2.0, shipped as an UPDATE through her own
+installer (installer/ beside this note), built by reference the
+Minty Moe way. The shared Space was NOT touched; it takes 2.0 at its
+next refresh, on the Captain's word.
+
+WHAT 2.0 CARRIES
+  * Version 2.0 stamped on the title, the front (gold pill beside
+    "Essence Search" and "Essence Start · 2.0" on the tab), Settings,
+    About, the package and the installer manifest.
+  * The fleet's new presentation standard: a glass/depth layer —
+    translucent glass surfaces, layered gradients, depth shadows,
+    a slow light drift behind the front search, hover lift, visible
+    focus rings, reduced-motion care. Free-shelf material only.
+  * THE CAPTAIN'S PRIVACY DESIGN, stated on her face and in About:
+    no trackers, no telemetry, no advertising beacons, no phone-home.
+    A front-face line under the search says it; the About card
+    ("Browser 2.0 — private by design") carries the full statement.
+  * COOKIE CLEANER — new in 2.0 (the old master had none). One tap
+    clears cookies, local storage, session storage, caches,
+    IndexedDB databases and service workers for the browser's own
+    home, and reports exactly what it cleared. Reachable three ways:
+    the Settings menu item, the About card button, and a Settings
+    toolbar row the owner can pin to the toolbar ("Clean now" rides
+    the row itself).
+  * Stanley Do-Right still answers first; the six-engine Navigational
+    Chart (Google home base, Bing, DuckDuckGo, Yahoo, Brave,
+    Startpage) still rides the front. Stanley's answering bank is
+    exactly as it stood — no sealed material moved.
+
+FREE MATERIAL (license-checked, credited in the build)
+  * Glassmorphism CSS recipe — mmrahmanbappi/100-css-designs #001,
+    GitHub, MIT.
+  * Lucide icons shield-check + trash-2, inline SVG, ISC (trash-2
+    also Feather-derived, MIT).
+  * Eva Icons (SourceForge, MIT) checked and held as reserve; none
+    bundled. Hero Patterns (CC BY 4.0) looked at, not used.
+  Full credits: installer/shelf/THIRD-PARTY-NOTICES.txt. The whole
+  build carries the AARPOTECH license; AARPOTECH is the licensor.
+
+VERIFICATION — 62/62 PASSED (installer/verify_browser_2.js, jsdom)
+  The old naked-front 41 checks all still pass inside the 62,
+  including the six-chip order, Stanley-first delivery, Brave
+  round-trip, pin/unpin, persistence and panel docks. The new 21
+  cover: 2.0 stamps, no external scripts, no known tracker endpoints,
+  the Lucide glyphs, the glass recipe, the face privacy line, the
+  24-row Settings (23 + Cookie Cleaner), the About card and credits,
+  and the Cookie Cleaner itself — test cookies, local and session
+  storage all present before the tap, all gone after, with the
+  cleaner's own report returned. The installer-assembled file from
+  the bench run passes the same 62/62.
+
+THE INSTALLER (installer/)
+  Download: essence-browser-2.0-installer.zip — 26,754 B.
+  Base: 536,603 B (8.5%) · Updates: 5,813,306 B (91.5%) in 5 loads ·
+  Fetched total: 6,349,909 B · Finished file 6,337,594 B, SHA-256
+  verified after assembly. Bench: AUTO exit 0 (0.3 s on the local
+  shelf road); MANUAL laid the base and held (no browser assembled)
+  until --auto finished it; a one-byte-falsified piece was REFUSED —
+  DEGRADED, exit 2, nothing assembled, nothing faked.
+  Master: 6,337,594 B, md5 ebf682e65bfd207b5bffb31607a76fbe — the
+  two sync twins are byte-identical.
+
+REMAINING
+  * The shared Space still shows the previous build until its next
+    refresh — the Captain's word, as always.
+  * jsdom lays out no pixels: the Captain's eyes are the first true
+    visual pass on the new glass front.
