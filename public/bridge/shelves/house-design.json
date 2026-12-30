@@ -1,0 +1,44 @@
+{
+  "id": "house-design",
+  "title": "The House Shell — design shelf",
+  "note": "Written for BRIDGE's window in the House Shell, Dec 29, 2026; the shell's own design notes, shelved so the bot can speak about its house with provenance.",
+  "added": "2026-12-29T22:30:00.000000Z",
+  "documents": [
+    {
+      "id": "doc-house-01",
+      "title": "The design of the shell",
+      "added": "2026-12-29T22:30:00.000000Z",
+      "text": "The design of the House Shell is a Windows 11 desktop drawn in React. The shell's design is the owner's: an aurora wallpaper behind acrylic glass, a taskbar with Start and a chip for every running program, and a Start menu that carries the Pinned programs and the House list. The design follows the system, drawing dark or light from the preference, and every surface shows the wallpaper through the glass.\n\nThe shell is built on React 18 with TypeScript and bundled by Vite. Every window in the shell is a piece of state — its rectangle, minimised or maximised, and its place in the stacking order — held in the React tree. The design keeps nothing on the page that the state does not know about."
+    },
+    {
+      "id": "doc-house-02",
+      "title": "How the shell behaves",
+      "added": "2026-12-29T22:30:00.000000Z",
+      "text": "The shell behaves the way a desktop behaves. It opens on the work: the CB-23 radio boots into its window without a click. Every program is a window, never a page: the Start menu opens a program, the taskbar keeps it while it runs, and the running underline shows which window has the focus. The Start menu carries search, and Escape or a click outside closes it.\n\nA window may be dragged by its title bar, resized from any edge or corner, snapped to half the screen against a side edge, or maximised against the top edge; an acrylic preview shows the snap zone while the drag is near it. Windows stay inside the viewport, so nothing a finger needs ever leaves the screen."
+    },
+    {
+      "id": "doc-house-03",
+      "title": "The seven layers of BRIDGE",
+      "added": "2026-12-29T22:30:00.000000Z",
+      "text": "BRIDGE, born Roger, is THE MERGE — a Grok-type mind with FluidMilk hands. The mind stands on seven layers, each a folder with its own card. The seven layers, in order: the Core, frozen and sealed at birth; the Heart, the ethical floor kept as gates and standing as law; the Ledger, which keeps what is learned; the Library, the owner's shelves, built; the Reasoner, the chair; the Hands, the FluidMilk layer; and the Face, designable by the owner.\n\nEach layer's card carries its scope — FOUNDATION, LAW, HOUSE or OWNER — and the scope says who may change it. The DNA stands under all seven layers, and the birth papers are sealed with fingerprints of the core at birth, checked at every start at home. Stan referees from outside the stack: Roger never grades its own work."
+    },
+    {
+      "id": "doc-house-04",
+      "title": "Design law — what is not designable",
+      "added": "2026-12-29T22:30:00.000000Z",
+      "text": "The house law draws a line between the foundation and the furniture. What is not designable, by any owner, is the ethical floor, the honest limit, the master on-off switch, and the referee's chair. Those are the foundation, not the furniture, and no owner can switch them off.\n\nEverything else is designable. The face is designable by the owner; the house layers are designable by the house; the law is changed by house law alone; the foundation is changed by no one. The panel shows each layer as it truly stands and never claims more for it than it is."
+    },
+    {
+      "id": "doc-house-05",
+      "title": "Library Mode — how the answer is made",
+      "added": "2026-12-29T22:30:00.000000Z",
+      "text": "Library Mode answers a question from the shelves alone, with no key, no network and no model. Every document is cut into passages, and the question's words are weighed against them: a passage answers only when it holds enough of the question's words to be an answer and not a coincidence. In this window a question of one or two content words is matched whole — a single keyword cannot carry an answer.\n\nEvery answer carries its provenance: the shelf, the document and the passage each part came from, so the reader can go and read the source. Where the shelves hold nothing, BRIDGE says so plainly and marks the answer UNPROVEN. An honest gap can be filled later; a confident error gets copied, and copied errors are hard to hunt down."
+    },
+    {
+      "id": "doc-house-06",
+      "title": "The programs of the shell",
+      "added": "2026-12-29T22:30:00.000000Z",
+      "text": "The shell's programs: the CB-23 Radio, a 27 MHz Class D citizens band transceiver with 23 channels, a bench self-test and a signal scanner; the Essence Browser, the house front door; BRIDGE, the house AI; and the About panel. The shell opens on the radio, the way a desktop opens on its work, and the taskbar carries every program while it runs."
+    }
+  ]
+}

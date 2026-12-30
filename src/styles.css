@@ -1,0 +1,364 @@
+/* =====================================================================
+   AARPOTECH HOUSE SHELL — revision B styles.
+   Windows 11 face on new technology: acrylic windows, an animated
+   aurora wallpaper, light and dark from prefers-color-scheme.
+   ===================================================================== */
+
+* { box-sizing: border-box }
+
+:root {
+  --accent: #4cc2ff;
+  --accent-soft: rgba(76, 194, 255, .22);
+  --accent-line: rgba(76, 194, 255, .55);
+  --text: #f3f3f3;
+  --muted: #c9c9c9;
+  --win-bg: rgba(38, 38, 40, .90);
+  --win-solid: #1c1c1e;
+  --win-line: rgba(255, 255, 255, .10);
+  --taskbar: rgba(28, 28, 32, .72);
+  --menu: rgba(35, 35, 40, .86);
+  --hm: rgba(255, 255, 255, .08);
+  --hm2: rgba(255, 255, 255, .14);
+  --line: rgba(255, 255, 255, .10);
+  --shadow: 0 26px 60px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+  --shadow-idle: 0 14px 36px rgba(0, 0, 0, .38), 0 1px 4px rgba(0, 0, 0, .25);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --accent: #005fb8;
+    --accent-soft: rgba(0, 95, 184, .18);
+    --accent-line: rgba(0, 95, 184, .45);
+    --text: #1a1a1a;
+    --muted: #3d3d3d;
+    --win-bg: rgba(249, 249, 249, .92);
+    --win-solid: #f7f7f7;
+    --win-line: rgba(0, 0, 0, .10);
+    --taskbar: rgba(243, 243, 243, .78);
+    --menu: rgba(249, 249, 249, .9);
+    --hm: rgba(0, 0, 0, .055);
+    --hm2: rgba(0, 0, 0, .09);
+    --line: rgba(0, 0, 0, .10);
+    --shadow: 0 22px 50px rgba(20, 40, 80, .22), 0 2px 8px rgba(0, 0, 0, .12);
+    --shadow-idle: 0 10px 28px rgba(20, 40, 80, .14), 0 1px 4px rgba(0, 0, 0, .08);
+  }
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1730 }
+body {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Inter, Roboto, sans-serif;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; color: inherit; border: 0; background: transparent; cursor: pointer }
+i { font-style: normal }
+
+/* ---------- wallpaper: animated aurora ---------- */
+
+#wall {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: linear-gradient(160deg, #0a1730, #0b1c3e 42%, #070f22);
+}
+#wall .blob {
+  position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%;
+  filter: blur(90px); opacity: .55; will-change: transform;
+}
+#wall .b1 {
+  background: radial-gradient(circle at 30% 30%, #2f7fe0, transparent 60%);
+  top: -16vmax; left: -10vmax;
+  animation: drift1 46s ease-in-out infinite alternate;
+}
+#wall .b2 {
+  background: radial-gradient(circle at 60% 40%, #7a42d2, transparent 62%);
+  bottom: -18vmax; right: -8vmax;
+  animation: drift2 38s ease-in-out infinite alternate;
+}
+/* the design plate, signed by the house AI — revision D.
+   Anchored above the taskbar so both lines always show. */
+#wall .plate {
+  position: absolute; right: 16px;
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 1; pointer-events: none;
+  font: 600 9.5px/1.7 ui-monospace, Menlo, monospace;
+  letter-spacing: .18em; text-transform: uppercase; text-align: right;
+  color: rgba(255, 255, 255, .30);
+}
+@media (prefers-color-scheme: light) {
+  #wall .plate { color: rgba(20, 40, 80, .38) }
+}
+@keyframes drift1 { to { transform: translate(9vmax, 6vmax) scale(1.08) } }
+@keyframes drift2 { to { transform: translate(-8vmax, -5vmax) scale(1.12) } }
+
+@media (prefers-color-scheme: light) {
+  #wall { background: linear-gradient(160deg, #dbe9ff, #bcd4f7 42%, #e8f1ff) }
+  #wall .blob { opacity: .5 }
+  #wall .b1 { background: radial-gradient(circle at 30% 30%, #7db4f5, transparent 60%) }
+  #wall .b2 { background: radial-gradient(circle at 60% 40%, #c3a5f0, transparent 62%) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wall .blob { animation: none }
+}
+
+/* ---------- desktop icons (wide screens) ---------- */
+
+#deskIcons { position: fixed; left: 14px; top: 18px; z-index: 5; display: none; flex-direction: column; gap: 10px }
+@media (min-width: 760px) { #deskIcons { display: flex } }
+.dicon {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  width: 88px; padding: 8px 4px; border-radius: 6px;
+  font-size: 11px; line-height: 1.25; text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+}
+.dicon:hover { background: rgba(255, 255, 255, .12) }
+.dicon .tileIcon { width: 42px; height: 42px; font-size: 15px }
+
+/* ---------- windows ---------- */
+
+#winlayer {
+  position: fixed; left: 0; right: 0; top: 0;
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  z-index: 100; pointer-events: none;
+}
+.win {
+  position: absolute; pointer-events: auto;
+  display: flex; flex-direction: column; min-width: 280px; min-height: 180px;
+  background: var(--win-bg);
+  border: 1px solid var(--win-line);
+  border-radius: 10px; overflow: hidden;
+  box-shadow: var(--shadow-idle);
+  backdrop-filter: blur(42px) saturate(150%);
+  -webkit-backdrop-filter: blur(42px) saturate(150%);
+  animation: winIn .18s cubic-bezier(.2, .9, .3, 1.2);
+}
+@keyframes winIn {
+  from { opacity: 0; transform: scale(.965) translateY(8px) }
+}
+.win.focused { box-shadow: var(--shadow); border-color: var(--win-line) }
+.win:not(.focused) .wtitle { opacity: .55 }
+.win.max { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; border-left: 0; border-right: 0; border-top: 0 }
+.win.min { display: none }
+
+.titlebar {
+  display: flex; align-items: center; gap: 8px; height: 34px; flex: 0 0 auto;
+  padding-left: 10px; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.wicon {
+  width: 16px; height: 16px; border-radius: 3px; display: grid; place-items: center;
+  font-size: 8px; font-weight: 800; color: #fff; flex: 0 0 auto;
+}
+.wtitle { flex: 1; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.wbuttons { display: flex; height: 34px; flex: 0 0 auto }
+.wbtn { width: 46px; height: 34px; display: grid; place-items: center; border-radius: 0; padding: 0 }
+.wbtn:hover { background: var(--hm) }
+.wbtn.close:hover { background: #c42b1c; color: #fff }
+.i-min { width: 10px; height: 1px; background: currentColor; display: block }
+.i-max { width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 1px; display: block }
+.i-close { width: 11px; height: 11px; position: relative; display: block }
+.i-close:before, .i-close:after {
+  content: ""; position: absolute; left: 0; top: 5px; width: 11px; height: 1px; background: currentColor;
+}
+.i-close:before { transform: rotate(45deg) }
+.i-close:after { transform: rotate(-45deg) }
+
+.wbody { flex: 1; min-height: 0; position: relative; background: var(--win-solid) }
+.wbody > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0c0b0d }
+
+/* resize handles (inside the frame, 6 px deep) */
+.rsize { position: absolute; z-index: 20 }
+.rn { top: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize }
+.rs { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize }
+.re { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize }
+.rw { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize }
+.rne { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize }
+.rnw { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize }
+.rse { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize }
+.rsw { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize }
+
+/* ---------- About panel ---------- */
+
+.wbody .about { padding: 18px 20px; overflow: auto; height: 100%; font-size: 13px; line-height: 1.55 }
+.about h1 { font-size: 18px; margin: 0 0 2px }
+.about .sub { color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px }
+.about h2 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px }
+.about p { margin: 0 0 10px }
+.about code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px }
+.about ul { margin: 0; padding-left: 18px }
+.about li { margin-bottom: 5px }
+.field { display: flex; gap: 8px; margin: 8px 0 4px }
+.field input {
+  flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 9px 10px;
+  border-radius: 4px; border: 1px solid var(--line); background: var(--hm); color: var(--text);
+}
+.field button { padding: 0 14px; border-radius: 4px; background: var(--accent); color: #00121f; font-weight: 700; font-size: 12px }
+
+/* ---------- bot window ---------- */
+
+.botwrap { display: flex; flex-direction: column; height: 100% }
+.botbar {
+  flex: 0 0 auto; font-size: 11.5px; padding: 8px 12px;
+  background: var(--hm); border-bottom: 1px solid var(--line); color: var(--muted);
+}
+.botwrap iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #000 }
+
+/* ---------- taskbar ---------- */
+
+#taskbar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 9000; display: flex; align-items: center; justify-content: center;
+  background: var(--taskbar); border-top: 1px solid var(--line);
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+}
+.tbCenter { display: flex; align-items: center; gap: 4px }
+.tbBtn { width: 44px; height: 40px; border-radius: 5px; display: grid; place-items: center; position: relative }
+.tbBtn:hover { background: var(--hm) }
+.tbBtn.on { background: var(--hm) }
+.tbBtn.on:after {
+  content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 3px; border-radius: 2px; background: var(--accent);
+}
+.tbBtn.run:not(.on):after { width: 7px; opacity: .6 }
+.tbBtn .tileIcon { width: 24px; height: 24px; font-size: 11px; border-radius: 5px }
+.tbRight { position: absolute; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; gap: 6px }
+.clock { text-align: right; font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums }
+
+/* ---------- Start menu ---------- */
+
+#start {
+  position: fixed; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(94vw, 620px); max-height: min(78vh, 660px); overflow: auto;
+  z-index: 8000;
+  background: var(--menu); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 16px 16px 0;
+  backdrop-filter: blur(42px) saturate(150%);
+  -webkit-backdrop-filter: blur(42px) saturate(150%);
+  animation: startIn .16s cubic-bezier(.2, .9, .3, 1.15);
+}
+@keyframes startIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px) scale(.98) }
+}
+#start.hidden { display: none }
+#startSearch {
+  width: 100%; font: inherit; font-size: 13px; padding: 10px 12px;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--hm);
+  color: var(--text); margin-bottom: 14px;
+}
+#startSearch:focus { outline: none; border-color: var(--accent-line) }
+
+/* Roger 2.0's design manifest: the shell's own layers, as they stand */
+.layers { margin: 0 0 8px }
+.lcard {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+}
+.lcard:last-child { border-bottom: 0 }
+.lnum { font: 700 11px ui-monospace, Menlo, monospace; color: var(--muted); flex: 0 0 14px }
+.lmain { flex: 1; min-width: 0 }
+.lname { display: block; font-size: 12px; font-weight: 700; letter-spacing: .05em }
+.lwhat { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 1px }
+.lscope {
+  flex: 0 0 auto; align-self: center;
+  font: 700 8.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em;
+  padding: 4px 6px; border-radius: 4px; color: #fff;
+}
+.startSec { font-size: 11px; font-weight: 700; letter-spacing: .02em; margin: 0 0 8px; color: var(--text) }
+.startGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 16px }
+@media (min-width: 520px) { .startGrid { grid-template-columns: repeat(6, 1fr) } }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 6px; border-radius: 6px; min-height: 0 }
+.tile:hover { background: var(--hm) }
+.tileIcon {
+  width: 36px; height: 36px; border-radius: 7px; display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .02em;
+}
+.tileName { font-size: 11px; line-height: 1.25; text-align: center }
+.startList { display: flex; flex-direction: column; margin-bottom: 8px }
+.srow {
+  display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 5px;
+  text-align: left; font-size: 12.5px; text-decoration: none; color: inherit;
+}
+.srow:hover { background: var(--hm) }
+.srow .tileIcon { width: 28px; height: 28px; font-size: 11px; border-radius: 5px }
+.srow small { display: block; color: var(--muted); font-size: 11px }
+.startFoot {
+  /* in flow at the end of the scroll, so it never covers the last row */
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 0 -16px; padding: 12px 18px;
+  background: var(--hm); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px;
+}
+.who { display: flex; align-items: center; gap: 10px; font-size: 12.5px }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(140deg, #4cc2ff, #2b6cd4);
+  display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #00121f;
+}
+.pbtn { width: 36px; height: 36px; border-radius: 6px; font-size: 16px; display: grid; place-items: center }
+.pbtn:hover { background: var(--hm2) }
+
+/* ---------- snap preview ---------- */
+
+#snapPreview {
+  position: absolute; z-index: 99999; pointer-events: none;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: snapIn .1s ease;
+}
+@keyframes snapIn { from { opacity: 0 } }
+#snapPreview[data-zone="max"] { left: 0; right: 0; top: 0; bottom: 0 }
+#snapPreview[data-zone="left"] { left: 0; top: 0; bottom: 0; width: 50% }
+#snapPreview[data-zone="right"] { right: 0; top: 0; bottom: 0; width: 50% }
+
+/* ---------- BRIDGE, the house AI ---------- */
+
+.bridge { display: flex; flex-direction: column; height: 100%; background: var(--win-solid) }
+.bridgeBar {
+  flex: 0 0 auto; font-size: 11.5px; padding: 8px 12px;
+  background: var(--hm); border-bottom: 1px solid var(--line); color: var(--muted);
+}
+.bridgeBar b { color: var(--text); letter-spacing: .04em }
+.bridgeLog { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px }
+.bhead { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
+.bchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px }
+.bchip {
+  font-size: 11.5px; padding: 7px 11px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--hm);
+}
+.bchip:hover { background: var(--hm2) }
+.bchip:disabled { opacity: .5 }
+.bturn { margin: 0 0 18px }
+.bq { font-size: 13.5px; font-weight: 700; margin: 0 0 8px }
+.bhit {
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 10px 12px; margin: 0 0 10px;
+  background: var(--hm); font-size: 12.5px; line-height: 1.5;
+}
+.bprov {
+  display: block; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 6px;
+}
+.bcode {
+  font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+  background: var(--hm); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px;
+}
+.bempty { color: #d9a441; font-size: 12.5px; line-height: 1.5 }
+.bfoot { font-size: 11px; color: var(--muted); margin: 2px 0 0 }
+.bridgeAsk {
+  flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 12px;
+  border-top: 1px solid var(--line); background: var(--hm);
+}
+.bridgeAsk input {
+  flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 9px 10px;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--win-solid); color: var(--text);
+}
+.bridgeAsk button {
+  padding: 0 16px; border-radius: 6px; background: var(--accent);
+  color: #00121f; font-weight: 700; font-size: 12.5px;
+}
+.bridgeAsk button:disabled { opacity: .5 }

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>MERIDIAN CB-23 — 27 MHz Class D Citizens Band</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#0c0b0d;color:#e9e4d9;font-family:-apple-system,ui-sans-serif,system-ui,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 12px 48px}
+  .kicker{font:600 11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#8d8472;text-transform:uppercase;margin:4px 2px 12px}
+  .set{background:linear-gradient(165deg,#312e28,#171614 62%);border:1px solid #3d3a32;border-radius:20px;padding:12px;box-shadow:0 20px 44px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07)}
+  .face{position:relative;background:
+      repeating-linear-gradient(90deg,rgba(0,0,0,.035) 0 1px,rgba(255,255,255,.035) 1px 2px),
+      linear-gradient(180deg,#e2dccd,#b7b1a2 42%,#cdc7b8);
+    border-radius:12px;padding:12px;color:#1c1b18;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),0 6px 18px rgba(0,0,0,.5)}
+  .face:before{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;box-shadow:inset 0 0 60px rgba(90,70,30,.18)}
+  .toprow{display:flex;gap:10px;align-items:stretch}
+  .badge{flex:1;min-width:0;padding:2px 4px}
+  .brand{font:800 22px/1 -apple-system,ui-sans-serif;letter-spacing:.09em}
+  .model{font:700 12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#4a4438}
+  .tiny{font:600 9px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#6a6252;margin-top:2px}
+  /* ---------- S meter ---------- */
+  .meterbox{width:158px;flex:0 0 158px}
+  /* narrow plates (a window, not a full page): the wordmark yields to the
+     meter instead of sliding under it — correction of Dec 29, 2026, Roger 2.0.
+     This block stands AFTER the base rules, so the cascade honours it. */
+  @media (max-width:430px){
+    .brand{font-size:15px;letter-spacing:.05em}
+    .model{letter-spacing:.14em}
+    .meterbox{flex:0 0 128px;width:128px}
+  }
+  .meterface{position:relative;height:78px;border-radius:6px;overflow:hidden;
+    background:radial-gradient(120% 140% at 50% 120%,#fff8e2,#f0dcae 55%,#d8bf87);
+    box-shadow:inset 0 0 0 2px #2c2a25,inset 0 0 22px rgba(120,80,20,.35),0 2px 6px rgba(0,0,0,.35)}
+  .set:not(.on) .meterface{background:radial-gradient(120% 140% at 50% 120%,#ded4b8,#c3b28c 60%,#a9986f)}
+  .mtick{position:absolute;top:6px;width:1px;height:9px;background:#2b2822;transform:translateX(-.5px)}
+  .mtick.big{height:14px;width:1.5px}
+  .mlab{position:absolute;top:20px;font:700 8px/1 ui-monospace,Menlo,monospace;color:#2b2822;transform:translateX(-50%)}
+  .needlew{position:absolute;left:50%;bottom:-4px;height:82%;width:0}
+  .needle{position:absolute;bottom:0;left:-1px;width:2px;height:100%;background:linear-gradient(180deg,#3a2b22,#c0392b);transform-origin:bottom center;transform:rotate(-52deg);transition:transform .06s linear;border-radius:1px}
+  .mu{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#5a4c33}
+  /* ---------- readout ---------- */
+  .readout{display:flex;align-items:center;gap:10px;margin-top:12px;background:linear-gradient(180deg,#15130f,#221f19);border-radius:9px;padding:9px 11px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+  .chan{display:flex;align-items:baseline;gap:4px;font-family:ui-monospace,Menlo,monospace;color:#ffb44d;text-shadow:0 0 10px rgba(255,150,40,.75);min-width:74px}
+  .chan .sm{font-size:10px;letter-spacing:.1em;opacity:.7}
+  .chan b{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .freq{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.04em;color:#7ef0d6;text-shadow:0 0 9px rgba(60,220,190,.6);font-variant-numeric:tabular-nums;min-width:0}
+  .freq small{font-size:9px;opacity:.65;letter-spacing:.12em}
+  .lamps{display:flex;flex-direction:column;gap:5px}
+  .lamp{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;padding:4px 6px;border-radius:3px;background:#2a271f;color:#6d6552;text-align:center}
+  .set.on .lamp.rx{background:#1c4d33;color:#8bf0b3;box-shadow:0 0 12px rgba(70,220,130,.6)}
+  .set.on .lamp.tx{background:#5a1a12;color:#ff9c8a;box-shadow:0 0 12px rgba(255,90,60,.55)}
+  .set.on.txmode .lamp.rx{background:#2a271f;color:#6d6552;box-shadow:none}
+  .set.on.txmode .lamp.tx{background:#b8321c;color:#fff2ec;box-shadow:0 0 18px rgba(255,90,50,.85)}
+  /* ---------- knobs ---------- */
+  .knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px}
+  .kbox{text-align:center}
+  .kwrap{position:relative;width:100%;padding-bottom:100%;border-radius:50%}
+  .kcap{position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#4a463f,#171614 62%,#0c0b0a);
+    box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 2px rgba(255,255,255,.14),0 0 0 4px #a8a294,0 0 0 5px #6e685c}
+  .kmark{position:absolute;left:50%;top:9%;width:3px;height:24%;margin-left:-1.5px;border-radius:2px;background:#f0e7d2;box-shadow:0 0 6px rgba(255,220,160,.5)}
+  .krange{position:absolute;top:-6px;left:-6px;right:-6px;bottom:-6px;opacity:0;margin:0;z-index:3}
+  .klabel{font:700 8px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.11em;color:#4a4438;margin-top:7px}
+  .kval{font:700 10px/1.4 ui-monospace,Menlo,monospace;color:#2a2620;font-variant-numeric:tabular-nums}
+  /* ---------- selector + speaker ---------- */
+  .lower{display:flex;gap:12px;margin-top:14px;align-items:flex-start}
+  .sel{width:112px;flex:0 0 112px;text-align:center}
+  .sel .kwrap{padding-bottom:100%}
+  .sel .kcap{background:radial-gradient(circle at 34% 28%,#56514a,#1b1a17 60%,#0c0b0a);box-shadow:0 4px 10px rgba(0,0,0,.65),inset 0 1px 2px rgba(255,255,255,.14),0 0 0 5px #b6b0a1,0 0 0 6px #746e61}
+  .speaker{flex:1;min-width:0}
+  .grille{position:relative;border-radius:8px;overflow:hidden;background:
+      repeating-linear-gradient(180deg,#221f1b 0 4px,#2e2a24 4px 8px);
+    box-shadow:inset 0 0 0 2px #55503f,inset 0 2px 10px rgba(0,0,0,.8)}
+  #scope{display:block;width:100%;height:88px}
+  .speaker .cap{font:700 8px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.11em;color:#4a4438;text-align:center;margin-top:5px}
+  /* ---------- bottom row ---------- */
+  .bottom{display:flex;gap:8px;margin-top:14px;align-items:center}
+  button{font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;border:none;border-radius:6px;padding:11px 12px;color:#efe8d6;background:linear-gradient(180deg,#4a4438,#2b2722);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer}
+  button:active{transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+  #power{background:linear-gradient(180deg,#b9401f,#7d2712);color:#ffe6dc;flex:0 0 auto}
+  .set.on #power{background:linear-gradient(180deg,#1e7a4c,#134f31);color:#dfffe9}
+  #ptt{flex:1;background:linear-gradient(180deg,#d9d3c4,#a9a294);color:#231f19}
+  .set.on.txmode #ptt{background:linear-gradient(180deg,#e2603c,#a3311a);color:#fff}
+  #scan{padding:11px 9px;background:linear-gradient(180deg,#8f8570,#5d5545);color:#241f16}
+  #scan.run{background:linear-gradient(180deg,#ffc65a,#c98a1e);color:#1b1408;box-shadow:0 0 16px rgba(255,170,40,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+  .bottom #power{padding:11px 9px}
+  .txinfo{font:700 9.5px/1.4 ui-monospace,Menlo,monospace;color:#4a4438;min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+  /* ---------- tabs / panels ---------- */
+  .tabs{display:flex;gap:8px;margin:18px 2px 10px}
+  .tabs button{background:#1d1b17;color:#9c9382;box-shadow:inset 0 0 0 1px #35312a}
+  .tabs button.sel{background:#2f2a20;color:#ffcf85;box-shadow:inset 0 0 0 1px #6b5a34}
+  .panel{background:#131210;border:1px solid #262320;border-radius:12px;padding:14px;font-size:13px;line-height:1.55;color:#c8c0ae}
+  .panel h2{font:700 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8d8472;margin:0 0 10px}
+  .panel h3{font:700 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#a99b7f;margin:18px 0 6px}
+  .panel p{margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+  th{text-align:left;font-weight:700;color:#7d7462;letter-spacing:.1em;padding:4px 6px;border-bottom:1px solid #2a2621}
+  td{padding:4px 6px;border-bottom:1px solid #1e1c19;color:#b6ad9a;vertical-align:top}
+  tr.h td{color:#7ef0d6}
+  td.f{color:#d8cfbb;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{font-size:9px;letter-spacing:.1em;color:#8bf0b3}
+  .res{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+  .res .n{color:#b6ad9a}
+  .res .m{color:#8d8472;font-size:10.5px;padding-bottom:6px}
+  .res .v{text-align:right;font-weight:700;padding-bottom:6px}
+  .v.p{color:#7ef0d6}.v.f{color:#ff8b6b}
+  .summary{margin-top:12px;padding:10px 12px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.06em}
+  .summary.ok{background:#10281c;color:#8bf0b3;box-shadow:inset 0 0 0 1px #1d4a33}
+  .summary.bad{background:#2a1410;color:#ff9c8a;box-shadow:inset 0 0 0 1px #5a2318}
+  .hint{font-size:11.5px;color:#7d7462;margin-top:10px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">27 MHz · Class D Citizens Band · 23 channels</div>
+
+  <div class="set" id="set">
+    <div class="face">
+      <div class="toprow">
+        <div class="badge">
+          <div class="brand">MERIDIAN</div>
+          <div class="model">CB-23</div>
+          <div class="tiny">455 kHz IF · 4 W AM · 13.8 V DC</div>
+        </div>
+        <div class="meterbox">
+          <div class="meterface" id="meterface">
+            <div class="needlew"><div class="needle" id="needle"></div></div>
+            <div class="mu">S-UNITS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="readout">
+        <div class="chan"><span class="sm">CH</span><b id="chNum">19</b></div>
+        <div class="freq"><span id="freqOut">27.195.000</span> <small>MHz</small></div>
+        <div class="lamps">
+          <div class="lamp rx" id="lampRX">RX</div>
+          <div class="lamp tx" id="lampTX">TX</div>
+        </div>
+      </div>
+
+      <div class="knobs" id="knobs"></div>
+
+      <div class="lower">
+        <div class="sel">
+          <div class="kwrap" id="chWrap">
+            <div class="kcap"><div class="kmark" id="chMark"></div></div>
+            <input class="krange" id="chRange" type="range" min="1" max="23" step="1" value="19" aria-label="Channel selector">
+          </div>
+          <div class="klabel">CHANNEL</div>
+        </div>
+        <div class="speaker">
+          <div class="grille"><canvas id="scope" width="640" height="220"></canvas></div>
+          <div class="cap">SPEAKER · 3.2 Ω</div>
+        </div>
+      </div>
+
+      <div class="bottom">
+        <button id="power" aria-pressed="false">POWER</button>
+        <button id="scan">SCAN</button>
+        <button id="ptt">PUSH TO TALK</button>
+        <div class="txinfo" id="txinfo">RX · 4.0 W AM</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabCh" class="sel">Channel chart</button>
+    <button id="tabTest">Self-test</button>
+  </div>
+
+  <div class="panel" id="panelCh">
+    <h2>The 27 MHz citizen band</h2>
+    <p>Class D was created in 1958 on the eleven-metre band, 26.965–27.255 MHz: 23 crystal-controlled channels, AM, four watts. It legalised what had been a 1947 amateur and “hobby” allocation at 26.96–27.26 MHz, which is why the gaps between 7–8, 11–12, 14–15 and 22–23 are wider than the usual 10 kHz.</p>
+    <p>A set of this class tunes one channel at a time with a quartz crystal per channel, converts to a 455 kHz intermediate frequency, detects the envelope, and squelches the audio when no carrier is present. Channel 23 at 27.255 MHz was shared with radio control, 9 was an informal emergency channel, and 11 was the calling channel long before 19 became the open-road channel.</p>
+    <table>
+      <thead><tr><th>CH</th><th>MHz</th><th>Note</th><th></th></tr></thead>
+      <tbody id="chTable"></tbody>
+    </table>
+    <div class="hint">Eleven stations are modelled in the receiver: a few loud locals, some weak distant ones, a record on channel 7, a keyed beacon on 9 and a dead carrier on 21. Tune slowly and use the clarifier — transmitters drift, and the receiver has to be brought onto the carrier before the audio clears up.</div>
+    <div class="hint">SCAN steps through all 23 channels about five a second and stops on any channel that opens the squelch, then moves on again 1.8 s after the carrier drops. It honours the squelch knob, so turn squelch up to skip the weak stations, and back it down to search right to the noise floor. Touching the channel selector, power or PTT hands control back to you.</div>
+  </div>
+
+  <div class="panel hidden" id="panelTest">
+    <h2>Bench test — does it still work?</h2>
+    <p>Each test drives the same detector, AGC, squelch and audio chain the speaker uses, with a known signal injected ahead of it, then measures the audio with a Goertzel filter. No mocks, no fudged numbers.</p>
+    <div class="res" id="testRes"></div>
+    <div class="summary" id="testSum">—</div>
+    <div class="hint">A failing test means the model itself is broken somewhere in that stage, not that a part has aged.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =======================================================================
+   27 MHz Class D channel table (1958 allocation)
+   ======================================================================= */
+var CH_MHZ = [26.965,26.975,26.985,27.005,27.015,27.025,27.035,27.055,27.065,
+              27.075,27.085,27.115,27.125,27.135,27.155,27.165,27.175,27.185,
+              27.195,27.205,27.215,27.225,27.255];
+var CH_NOTE = {
+  1: '5 kHz above the old 11 m edge',
+  9: 'informal emergency channel',
+  11: 'the original calling channel',
+  19: 'open road channel, later years',
+  23: '27.255 — shared with radio control'
+};
+
+var SR = 48000;
+var TAU = Math.PI * 2;
+
+/* =======================================================================
+   small utilities
+   ======================================================================= */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* constant-peak-gain band-pass biquad (RBJ) */
+function bpf(f, q){
+  var w = TAU * f / SR, al = Math.sin(w) / (2 * q), a0 = 1 + al;
+  return { b0: al / a0, b1: 0, b2: -al / a0,
+           a1: -2 * Math.cos(w) / a0, a2: (1 - al) / a0 };
+}
+
+/* =======================================================================
+   signal generators (what the stations are actually saying / playing)
+   ======================================================================= */
+var VOWELS = [[730,1090,2440],[270,2290,3010],[530,1840,2480],[570,840,2410],[300,870,2240]];
+
+function Talker(seed){
+  this.rnd = mulberry32(seed);
+  this.ph = 0.3; this.f0 = 118; this.env = 0; this.tgt = 0; this.timer = 0.04;
+  this.fs = [0,1,2].map(function(){ return {c: bpf(500, 8), x1:0, x2:0, y1:0, y2:0}; });
+  this.w = [1, 0.6, 0.32];
+  this.setVowel(VOWELS[0]);
+}
+Talker.prototype.setVowel = function(v){
+  for (var i = 0; i < 3; i++) this.fs[i].c = bpf(v[i], 8);
+};
+Talker.prototype.tick = function(){
+  var r = this.rnd;
+  this.timer -= 1 / SR;
+  if (this.timer <= 0){
+    if (r() < 0.28){
+      this.tgt = 0; this.timer = 0.18 + r() * 0.5;                 // breath / pause
+    } else {
+      this.tgt = 0.4 + r() * 0.6;
+      this.timer = 0.08 + r() * 0.16;                              // syllable
+      this.f0 = 92 + r() * 70;                                     // pitch
+      this.setVowel(VOWELS[(r() * VOWELS.length) | 0]);
+    }
+  }
+  this.env += (this.tgt - this.env) * (this.tgt > this.env ? 0.004 : 0.0016);
+  this.ph += this.f0 / SR; if (this.ph >= 1) this.ph -= 1;
+  var saw = 2 * this.ph - 1, s = 0;
+  for (var i = 0; i < 3; i++){
+    var f = this.fs[i], c = f.c;
+    var y = c.b0 * saw + c.b1 * f.x1 + c.b2 * f.x2 - c.a1 * f.y1 - c.a2 * f.y2;
+    f.x2 = f.x1; f.x1 = saw; f.y2 = f.y1; f.y1 = y;
+    s += y * this.w[i];
+  }
+  return Math.tanh(s * 4) * this.env;
+};
+
+var SCALE = [0,3,5,7,10,12,15];
+function Melody(seed){
+  this.rnd = mulberry32(seed);
+  this.deg = 3; this.timer = 0; this.ph = 0; this.freq = 196; this.env = 0;
+  this.dur = 0.3;
+}
+Melody.prototype.tick = function(){
+  var r = this.rnd;
+  this.timer -= 1 / SR;
+  if (this.timer <= 0){
+    this.dur = 0.14 + r() * 0.34;
+    this.timer = this.dur;
+    if (r() < 0.18){ this.env = 0; }                               // rest
+    else {
+      this.deg += (r() * 5 | 0) - 2;
+      if (this.deg < 0) this.deg = 0; if (this.deg > 6) this.deg = 6;
+      this.freq = 196 * Math.pow(2, SCALE[this.deg] / 12);
+      this.env = 0.9;
+    }
+  }
+  if (this.env > 0) this.env *= 0.99994;
+  this.ph += this.freq / SR; if (this.ph >= 1) this.ph -= 1;
+  var p = this.ph * TAU;
+  var s = Math.sin(p) + 0.35 * Math.sin(2 * p) + 0.14 * Math.sin(3 * p);
+  var trem = 0.85 + 0.15 * Math.sin(TAU * 5.5 * (this.timer));
+  return Math.tanh(s * 1.4) * this.env * trem;
+};
+
+function Beacon(){ this.ph = 0; this.t = 0; }
+Beacon.prototype.tick = function(){
+  this.ph += 800 / SR; if (this.ph >= 1) this.ph -= 1;
+  this.t += 1 / SR; if (this.t >= 3.6) this.t -= 3.6;
+  var on = (this.t < 0.85) || (this.t > 1.15 && this.t < 1.95);    // dah · di · dah
+  return (on ? 1 : 0) * Math.sin(TAU * this.ph) * 0.8;
+};
+
+function Dead(){}
+Dead.prototype.tick = function(){ return 0; };
+
+/* =======================================================================
+   the stations on the band
+   A     = carrier amplitude at the receiver input (arbitrary volts-ish)
+   off   = how far off channel the transmitter has drifted, in Hz
+   ======================================================================= */
+var STATIONS = {
+  1:  {A:0.32, off: 150,  depth:0.85, kind:'voice', seed:101},
+  4:  {A:1.70, off:-720,  depth:0.90, kind:'voice', seed:202},
+  6:  {A:7.20, off:-95,   depth:0.95, kind:'voice', seed:303},
+  7:  {A:2.00, off: 60,   depth:0.90, kind:'music', seed:404},
+  9:  {A:0.90, off: 240,  depth:1.00, kind:'beacon'},
+  11: {A:4.20, off: 35,   depth:0.90, kind:'voice', seed:505},
+  13: {A:0.45, off: 180,  depth:0.80, kind:'voice', seed:606},
+  15: {A:1.00, off: 900,  depth:0.85, kind:'voice', seed:707},
+  19: {A:5.00, off:-45,   depth:0.90, kind:'voice', seed:808},
+  21: {A:0.70, off:1250,  depth:0.00, kind:'dead'},
+  23: {A:0.38, off:-1600, depth:0.85, kind:'voice', seed:909}
+};
+
+(function initStations(){
+  for (var k in STATIONS){
+    var st = STATIONS[k];
+    st.f = CH_MHZ[parseInt(k, 10) - 1] * 1e6;
+    st.ph = 0; st.dph = 0; st.ifg = 0;
+    if (st.kind === 'voice')  st.gen = new Talker(st.seed);
+    else if (st.kind === 'music')  st.gen = new Melody(st.seed);
+    else if (st.kind === 'beacon') st.gen = new Beacon();
+    else st.gen = new Dead();
+  }
+})();
+
+/* =======================================================================
+   THE RECEIVER — mixer/IF, envelope detector, AGC, squelch, audio amp
+   This one function is what the speaker hears and what the bench test
+   measures, so the tests really do test the radio.
+   ======================================================================= */
+function makeRx(){
+  return { rng: mulberry32(7),
+           n1: 0, n2: 0,                 // front-end noise band-limiting
+           agc: 0.15, ampLp: 0,          // AGC loop, pre-AGC level detector
+           dcp: 0, dcy: 0,               // detector DC block
+           lp1: 0, lp2: 0,               // audio low-pass (2 poles, ~3 kHz)
+           sqLp: 0, gate: 0,             // squelch
+           sMeter: 1 };
+}
+
+/* p = {rf: front-end gain, sq: squelch threshold, vol: audio gain, clip: bool} */
+function rxStep(rx, x, p){
+  /* --- front end: band-limit the noise to the IF and add it to the signal --- */
+  var w = rx.rng() * 2 - 1;
+  rx.n1 += (w - rx.n1) * 0.45;
+  rx.n2 += (rx.n1 - rx.n2) * 0.45;
+  x = (x + rx.n2 * 0.22) * p.rf;
+
+  /* --- AGC detector: fast attack, slow release, on the pre-AGC level --- */
+  var rect = x < 0 ? -x : x;
+  rx.ampLp += (rect - rx.ampLp) * (rect > rx.ampLp ? 0.008 : 0.0004);
+  var want = 0.45 / (rx.ampLp > 1e-5 ? rx.ampLp : 1e-5);
+  var g = want < 0.02 ? 0.02 : want > 4 ? 4 : want;
+  if (p.agcFixed === undefined) rx.agc += (g - rx.agc) * 0.0004;
+  var y = x * (p.agcFixed === undefined ? rx.agc : p.agcFixed);
+
+  /* --- envelope detector: full-wave rectifier --- */
+  var d = y < 0 ? -y : y;
+
+  /* --- DC block, then the voice-band audio filter --- */
+  var dc = d - rx.dcp + 0.997 * rx.dcy;
+  rx.dcp = d; rx.dcy = dc;
+  rx.lp1 += (dc - rx.lp1) * 0.33;
+  rx.lp2 += (rx.lp1 - rx.lp2) * 0.33;
+  var a = rx.lp2;
+
+  /* --- squelch: opens on carrier quieting of the noise, with hysteresis --- */
+  rx.sqLp += (rx.ampLp - rx.sqLp) * 0.0025;
+  var open = rx.gate > 0.5 ? (rx.sqLp > p.sq * 0.55) : (rx.sqLp > p.sq);
+  rx.gate += ((open ? 1 : 0) - rx.gate) * (open ? 0.006 : 0.0018);
+
+  /* --- audio amplifier and speaker --- */
+  var o = a * rx.gate * p.vol;
+  if (p.clip) o = Math.tanh(o * 1.1) / 1.1;
+
+  /* --- S meter, from the pre-AGC level: S9 = carrier amp 3.2 --- */
+  var lv = rx.ampLp > 1e-6 ? rx.ampLp : 1e-6;
+  var s = 9 + 20 * Math.log10(lv / 3.2) / 6;
+  rx.sMeter = s < 1 ? 1 : s > 15.67 ? 15.67 : s;
+
+  return o;
+}
+
+/* =======================================================================
+   bench test
+   ======================================================================= */
+function amSource(amp, df, modf, depth){
+  var w = TAU * df / SR, wm = TAU * modf / SR;
+  return function(i){
+    return amp * (1 + depth * Math.sin(wm * i)) * Math.cos(w * i);
+  };
+}
+function render(src, n, sq, extra){
+  var rx = makeRx();
+  var out = new Float32Array(n);
+  var p = { rf: 1, sq: sq, vol: 1, clip: false };
+  if (extra) for (var k in extra) p[k] = extra[k];
+  for (var i = 0; i < n; i++) out[i] = rxStep(rx, src(i), p);
+  return { buf: out, rx: rx };
+}
+function goertzel(buf, freq, from, to){
+  var c = 2 * Math.cos(TAU * freq / SR), s0 = 0, s1 = 0, s2 = 0, i;
+  for (i = from; i < to; i++){ s0 = buf[i] + c * s1 - s2; s2 = s1; s1 = s0; }
+  var pw = s1 * s1 + s2 * s2 - c * s1 * s2;
+  return 2 * Math.sqrt(pw > 0 ? pw : 0) / (to - from);
+}
+function rms(buf, from, to){
+  var s = 0;
+  for (var i = from; i < to; i++) s += buf[i] * buf[i];
+  return Math.sqrt(s / (to - from));
+}
+
+function selfTest(){
+  var N = Math.floor(SR * 1.1), T0 = N - Math.floor(SR * 0.5);
+  var r = [], ok = true;
+
+  /* 1 — channel synthesizer / crystal table */
+  var good = CH_MHZ.length === 23;
+  for (var i = 1; i < CH_MHZ.length; i++) if (CH_MHZ[i] - CH_MHZ[i-1] < 0.00999) good = false;
+  if (Math.abs(CH_MHZ[0] - 26.965) > 1e-9 || Math.abs(CH_MHZ[18] - 27.195) > 1e-9 ||
+      Math.abs(CH_MHZ[22] - 27.255) > 1e-9) good = false;
+  r.push({ n:'Channel oscillator / crystal table',
+           m:'CH 19 LO = 27.195000 MHz, 23 channels, min spacing 10 kHz',
+           v: good ? 'PASS' : 'FAIL', p: good });
+
+  /* 2 — IF selectivity: 10 kHz adjacent-channel rejection (AGC locked off) */
+  var on  = render(amSource(5, 0, 1000, 0.6), N, 0);
+  var lock = { agcFixed: 1 };
+  var gap = render(amSource(5, 10000, 1000, 0.6), N, 0, lock);
+  var held = render(amSource(5, 0, 1000, 0.6), N, 0, lock);
+  var a0 = goertzel(on.buf, 1000, T0, N);
+  var aHeld = goertzel(held.buf, 1000, T0, N);
+  var aAdj = goertzel(gap.buf, 1000, T0, N);
+  var rej = 20 * Math.log10(aHeld / Math.max(aAdj, 1e-9));
+  var pass2 = rej >= 30;
+  r.push({ n:'IF selectivity (10 kHz adjacent channel)',
+           m:'rejection ' + rej.toFixed(1) + ' dB, on-channel audio ' + a0.toFixed(3) + ' V',
+           v: pass2 ? 'PASS' : 'FAIL', p: pass2 });
+
+  /* 3 — detector and audio output level */
+  var pass3 = a0 > 0.05 && a0 < 0.85;
+  r.push({ n:'Envelope detector / audio output',
+           m:'1 kHz tone at 60% modulation = ' + a0.toFixed(3) + ' V peak',
+           v: pass3 ? 'PASS' : 'FAIL', p: pass3 });
+
+  /* 4 — detector linearity against modulation depth */
+  var a30 = goertzel(render(amSource(5, 0, 1000, 0.3), N, 0).buf, 1000, T0, N);
+  var a90 = goertzel(render(amSource(5, 0, 1000, 0.9), N, 0).buf, 1000, T0, N);
+  var ratio = a30 / Math.max(a90, 1e-9), ideal = 0.3 / 0.9;
+  var err = Math.abs(ratio - ideal);
+  var pass4 = err < 0.05;
+  r.push({ n:'Detector linearity (30% vs 90% modulation)',
+           m:'ratio ' + ratio.toFixed(3) + ' (ideal ' + ideal.toFixed(3) + ')',
+           v: pass4 ? 'PASS' : 'FAIL', p: pass4 });
+
+  /* 5 — harmonic distortion of the recovered audio */
+  var h2 = goertzel(on.buf, 2000, T0, N);
+  var thd = 100 * h2 / Math.max(a0, 1e-9);
+  var pass5 = thd < 10;
+  r.push({ n:'Audio distortion (2nd harmonic at 1 kHz)',
+           m:'THD ' + thd.toFixed(2) + ' %',
+           v: pass5 ? 'PASS' : 'FAIL', p: pass5 });
+
+  /* 6 — AGC holding over a 27 dB change of input */
+  var weak = goertzel(render(amSource(0.35, 0, 1000, 0.6), N, 0).buf, 1000, T0, N);
+  var strong = goertzel(render(amSource(8, 0, 1000, 0.6), N, 0).buf, 1000, T0, N);
+  var agcErr = Math.abs(20 * Math.log10(weak / Math.max(strong, 1e-9)));
+  var pass6 = agcErr <= 3;
+  r.push({ n:'AGC holding (0.35 V to 8 V input, 27 dB)',
+           m:'output varies ' + agcErr.toFixed(2) + ' dB',
+           v: pass6 ? 'PASS' : 'FAIL', p: pass6 });
+
+  /* 7 — squelch: closed on noise, opens on a carrier */
+  var quiet = render(function(){ return 0; }, N, 0.15);
+  var quietRms = rms(quiet.buf, T0, N);
+  var keyed = render(amSource(3.2, 0, 1000, 0.6), N, 0.15);
+  var keyedRms = rms(keyed.buf, T0, N);
+  var pass7 = quietRms < 0.003 && keyedRms > 0.02;
+  r.push({ n:'Squelch threshold and gate',
+           m:'noise ' + quietRms.toFixed(4) + ' V rms, carrier ' + keyedRms.toFixed(3) + ' V rms',
+           v: pass7 ? 'PASS' : 'FAIL', p: pass7 });
+
+  /* 8 — S meter calibration */
+  var sm = render(amSource(3.2, 0, 1000, 0.6), N, 0).rx.sMeter;
+  var pass8 = Math.abs(sm - 9) < 0.6;
+  r.push({ n:'S meter calibration',
+           m:'3.2 V carrier reads S' + sm.toFixed(1) + ' (S9 reference)',
+           v: pass8 ? 'PASS' : 'FAIL', p: pass8 });
+
+  /* 9 — audio band limit: 6 kHz modulation must be rolled off */
+  var a6k = goertzel(render(amSource(5, 0, 6000, 0.6), N, 0).buf, 6000, T0, N);
+  var roll = 20 * Math.log10(a0 / Math.max(a6k, 1e-9));
+  var pass9 = roll >= 8 && a6k > 0.005;
+  r.push({ n:'Audio band limit (6 kHz modulation)',
+           m:'rolled off ' + roll.toFixed(1) + ' dB from 1 kHz',
+           v: pass9 ? 'PASS' : 'FAIL', p: pass9 });
+
+  for (var j = 0; j < r.length; j++) if (!r[j].p) ok = false;
+  return { rows: r, ok: ok };
+}
+
+/* =======================================================================
+   UI state and wiring
+   ======================================================================= */
+var setEl   = document.getElementById('set');
+var needle  = document.getElementById('needle');
+var chNum   = document.getElementById('chNum');
+var freqOut = document.getElementById('freqOut');
+var chRange = document.getElementById('chRange');
+var chMark  = document.getElementById('chMark');
+var powerBt = document.getElementById('power');
+var scanBt  = document.getElementById('scan');
+var pttBt   = document.getElementById('ptt');
+var txinfo  = document.getElementById('txinfo');
+var scope   = document.getElementById('scope');
+var sctx    = scope.getContext('2d');
+
+var ui = { vol: 4, sq: 3, rg: 8, clar: 0, chan: 19, tx: false, on: false, scan: false };
+var rx = makeRx();
+var heard = {};
+
+/* ---------- knobs ---------- */
+var KNOBS = [
+  { id:'vol',  label:'VOLUME',    min:0,    max:10,  step:0.1, val:4, fmt:function(v){ return v.toFixed(1); } },
+  { id:'sq',   label:'SQUELCH',   min:0,    max:10,  step:0.1, val:3, fmt:function(v){ return v.toFixed(1); } },
+  { id:'rg',   label:'RF GAIN',   min:0,    max:10,  step:0.1, val:8, fmt:function(v){ return v.toFixed(1); } },
+  { id:'clar', label:'CLARIFIER', min:-2.5, max:2.5, step:0.05, val:0,
+    fmt:function(v){ return (v >= 0 ? '+' : '') + v.toFixed(2) + 'k'; } }
+];
+var knobEls = {};
+
+(function buildKnobs(){
+  var host = document.getElementById('knobs');
+  KNOBS.forEach(function(k){
+    var box = document.createElement('div');
+    box.className = 'kbox';
+    box.innerHTML =
+      '<div class="kwrap"><div class="kcap"><div class="kmark"></div></div>' +
+      '<input class="krange" type="range" aria-label="' + k.label + '" min="' + k.min +
+      '" max="' + k.max + '" step="' + k.step + '" value="' + k.val + '"></div>' +
+      '<div class="klabel">' + k.label + '</div><div class="kval">' + k.fmt(k.val) + '</div>';
+    host.appendChild(box);
+    var inp = box.querySelector('input'), cap = box.querySelector('.kcap'),
+        val = box.querySelector('.kval');
+    knobEls[k.id] = { inp: inp, cap: cap, val: val, k: k };
+    function show(v){
+      var t = (v - k.min) / (k.max - k.min);
+      cap.style.transform = 'rotate(' + (-135 + 270 * t) + 'deg)';
+      val.textContent = k.fmt(v);
+      ui[k.id] = v;
+      if (k.id === 'clar') updateFreq();
+    }
+    inp.addEventListener('input', function(){ show(parseFloat(inp.value)); });
+    show(k.val);
+  });
+})();
+
+/* ---------- channel selector ---------- */
+function updateFreq(){
+  var hz = Math.round((CH_MHZ[ui.chan - 1] + ui.clar / 1000) * 1e6);
+  var m = Math.floor(hz / 1e6);
+  var k = Math.floor((hz % 1e6) / 1000);
+  var h = hz % 1000;
+  freqOut.textContent = m + '.' + ('00' + k).slice(-3) + '.' + ('00' + h).slice(-3);
+  chNum.textContent = String(ui.chan);
+  var t = (ui.chan - 1) / 22;
+  chMark.style.transform = 'rotate(' + (-135 + 270 * t) + 'deg)';
+}
+chRange.addEventListener('input', function(){
+  if (ui.scan) setScan(false);
+  ui.chan = parseInt(chRange.value, 10);
+  updateFreq();
+});
+updateFreq();
+
+/* ---------- scanner ---------- */
+var scanHold = 0, scanStep = 0;
+
+function stepChannel(d){
+  var ch = ((ui.chan - 1 + d + 23) % 23) + 1;
+  ui.chan = ch;
+  chRange.value = ch;
+  updateFreq();
+}
+
+function setScan(on){
+  ui.scan = on;
+  scanBt.classList.toggle('run', on);
+  scanBt.textContent = on ? 'STOP' : 'SCAN';
+  scanHold = 0; scanStep = 0;
+  if (on){
+    if (!ui.on) powerBt.click();
+    scanStep = (window.performance && performance.now) ? performance.now() : 0;
+  }
+}
+scanBt.addEventListener('click', function(){ setScan(!ui.scan); });
+
+/* ---------- meter face ticks ---------- */
+(function buildMeter(){
+  var face = document.getElementById('meterface');
+  var marks = [[1,'S1'],[3,'S3'],[5,'S5'],[7,'S7'],[9,'S9'],[12.33,'+20'],[15,'+40']];
+  marks.forEach(function(mk){
+    var pos = (mk[0] - 1) / 14.67;
+    var left = 8 + pos * 84;
+    var t = document.createElement('div');
+    t.className = 'mtick big'; t.style.left = left + '%';
+    face.appendChild(t);
+    var l = document.createElement('div');
+    l.className = 'mlab'; l.style.left = left + '%'; l.textContent = mk[1];
+    face.appendChild(l);
+  });
+  for (var s = 2; s <= 9; s++){
+    var pos = (s - 1) / 14.67, left = 8 + pos * 84;
+    var t2 = document.createElement('div');
+    t2.className = 'mtick'; t2.style.left = left + '%';
+    face.appendChild(t2);
+  }
+})();
+
+/* ---------- channel chart table ---------- */
+var chTable = document.getElementById('chTable');
+function drawTable(){
+  var html = '';
+  for (var ch = 1; ch <= 23; ch++){
+    var h = !!heard[ch];
+    html += '<tr class="' + (h ? 'h' : '') + '"><td>' + ch + '</td><td class="f">' +
+            CH_MHZ[ch-1].toFixed(3) + '</td><td>' + (CH_NOTE[ch] || '') +
+            '</td><td>' + (h ? '<span class="tag">HEARD</span>' : '') + '</td></tr>';
+  }
+  chTable.innerHTML = html;
+}
+
+/* ---------- tabs ---------- */
+function bindTab(btn, showPane, hidePane){
+  btn.addEventListener('click', function(){
+    document.getElementById(showPane).classList.remove('hidden');
+    document.getElementById(hidePane).classList.add('hidden');
+    document.getElementById('tabCh').classList.toggle('sel', showPane === 'panelCh');
+    document.getElementById('tabTest').classList.toggle('sel', showPane === 'panelTest');
+  });
+}
+bindTab(document.getElementById('tabCh'), 'panelCh', 'panelTest');
+bindTab(document.getElementById('tabTest'), 'panelTest', 'panelCh');
+
+/* =======================================================================
+   audio engine
+   ======================================================================= */
+var actx = null, spNode = null, analyser = null, tbuf = null;
+var mic = new Talker(4242);
+
+function startAudio(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC){ txinfo.textContent = 'no audio API'; return false; }
+  actx = new AC();
+  spNode = actx.createScriptProcessor(1024, 1, 1);
+  analyser = actx.createAnalyser();
+  analyser.fftSize = 512;
+  tbuf = new Float32Array(analyser.fftSize);
+  spNode.onaudioprocess = onAudio;
+  spNode.connect(analyser);
+  analyser.connect(actx.destination);
+  if (actx.state === 'suspended') actx.resume();
+  return true;
+}
+
+function onAudio(e){
+  var out = e.outputBuffer.getChannelData(0);
+  var n = out.length;
+
+  var p = {
+    rf: 0.25 + 1.1 * (ui.rg / 10),
+    sq: 0.03 * Math.pow(20, ui.sq / 10),
+    vol: ui.tx ? 0 : Math.pow(ui.vol / 10, 1.2) * 3,
+    clip: true
+  };
+
+  var st = STATIONS[ui.chan];
+  var tuned = CH_MHZ[ui.chan - 1] * 1e6 + ui.clar * 1000;
+  var A = 0, live = false;
+  if (st && st.A > 0){
+    var df = st.f - tuned;
+    st.dph = TAU * df / SR;
+    var q = Math.abs(df) / 2600;
+    st.ifg = 1 / (1 + q * q * q * q);        // IF crystal filter skirt
+    A = st.A;
+    live = true;
+  }
+
+  for (var i = 0; i < n; i++){
+    var x = 0;
+    if (live){
+      st.ph += st.dph;
+      if (st.ph > TAU) st.ph -= TAU; else if (st.ph < 0) st.ph += TAU;
+      var m = st.gen.tick();
+      x = (1 + st.depth * m) * A * st.ifg * Math.cos(st.ph);
+    }
+    out[i] = rxStep(rx, x, p);
+  }
+}
+
+/* ---------- power ---------- */
+powerBt.addEventListener('click', function(){
+  ui.on = !ui.on;
+  setEl.classList.toggle('on', ui.on);
+  powerBt.setAttribute('aria-pressed', String(ui.on));
+  if (ui.on){
+    if (!actx) startAudio();
+    else if (actx.state === 'suspended') actx.resume();
+    rx = makeRx();
+    txinfo.textContent = 'RX · 4.0 W AM';
+  } else {
+    if (actx && actx.state === 'running') actx.suspend();
+    rx = makeRx();
+    txinfo.textContent = 'STANDBY';
+    if (ui.scan) setScan(false);
+  }
+});
+
+/* ---------- push to talk ---------- */
+function ptt(down){
+  if (down && ui.scan) setScan(false);
+  ui.tx = down;
+  setEl.classList.toggle('txmode', down);
+  if (!down) txinfo.textContent = 'RX · 4.0 W AM';
+}
+pttBt.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ptt(true); });
+pttBt.addEventListener('pointerup', function(){ ptt(false); });
+pttBt.addEventListener('pointercancel', function(){ ptt(false); });
+pttBt.addEventListener('pointerleave', function(){ if (ui.tx) ptt(false); });
+
+/* ---------- needle, scope, TX meter ---------- */
+var lastHeardCheck = 0;
+function frame(ts){
+  requestAnimationFrame(frame);
+
+  /* scanner: step every 200 ms while the squelch is shut, hold on a carrier */
+  if (ui.scan && ui.on){
+    if (rx.gate > 0.5){
+      scanHold = ts + 1800;                 // stay 1.8 s after the carrier drops
+    } else if (ts > scanHold && ts - scanStep > 200){
+      scanStep = ts;
+      stepChannel(1);
+    }
+  }
+
+  /* S meter */
+  var pos = (rx.sMeter - 1) / 14.67;
+  if (pos < 0) pos = 0; if (pos > 1) pos = 1;
+  needle.style.transform = 'rotate(' + (-52 + 104 * pos) + 'deg)';
+
+  /* scope */
+  var w = scope.width, h = scope.height;
+  sctx.clearRect(0, 0, w, h);
+  sctx.strokeStyle = 'rgba(255,170,60,.85)';
+  sctx.lineWidth = 2.5;
+  sctx.beginPath();
+  if (analyser && ui.on && !ui.tx){
+    if (analyser.getFloatTimeDomainData){
+      analyser.getFloatTimeDomainData(tbuf);
+    } else {
+      var bb = new Uint8Array(tbuf.length);
+      analyser.getByteTimeDomainData(bb);
+      for (var b = 0; b < tbuf.length; b++) tbuf[b] = (bb[b] - 128) / 128;
+    }
+    for (var i = 0; i < tbuf.length; i++){
+      var v = tbuf[i];
+      if (v > 1) v = 1; if (v < -1) v = -1;
+      var x = (i / (tbuf.length - 1)) * w;
+      var y = h / 2 - v * (h / 2 - 8) * 1.6;
+      if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+    }
+  } else {
+    sctx.moveTo(0, h / 2); sctx.lineTo(w, h / 2);
+  }
+  sctx.stroke();
+
+  /* transmit readout */
+  if (ui.tx){
+    var pk = 0;
+    for (var k = 0; k < 40; k++){
+      var s = Math.abs(mic.tick());
+      if (s > pk) pk = s;
+    }
+    var mod = Math.round(pk * 100);
+    var watts = 3.9 + 0.08 * Math.sin(ts / 140);
+    txinfo.textContent = 'TX ' + watts.toFixed(1) + ' W · MOD ' + mod + '%';
+  }
+
+  /* remember which channels have been heard open */
+  if (ui.on && rx.gate > 0.8 && STATIONS[ui.chan] && !heard[ui.chan] && ts - lastHeardCheck > 800){
+    heard[ui.chan] = true;
+    lastHeardCheck = ts;
+    drawTable();
+  }
+}
+
+/* =======================================================================
+   render the bench test into the panel
+   ======================================================================= */
+function showTest(){
+  var res = selfTest();
+  var host = document.getElementById('testRes');
+  var html = '';
+  var passed = 0;
+  res.rows.forEach(function(row, idx){
+    if (row.p) passed++;
+    html += '<div class="n">' + (idx + 1) + '. ' + row.n + '</div>' +
+            '<div class="v ' + (row.p ? 'p' : 'f') + '">' + row.v + '</div>' +
+            '<div class="m" style="grid-column:1/3">' + row.m + '</div>';
+  });
+  host.innerHTML = html;
+  var sum = document.getElementById('testSum');
+  sum.className = 'summary ' + (res.ok ? 'ok' : 'bad');
+  sum.textContent = res.ok
+    ? 'ALL ' + res.rows.length + ' TESTS PASS — receiver chain is working to specification.'
+    : passed + ' of ' + res.rows.length + ' tests passed — see the failing stage above.';
+}
+
+drawTable();
+requestAnimationFrame(frame);
+setTimeout(showTest, 60);
+
+})();
+</script>
+</body>
+</html>

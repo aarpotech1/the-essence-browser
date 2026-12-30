@@ -1,0 +1,99 @@
+AARPOTECH HOUSE SHELL — WINDOWS 11
+Build note · revision B · December 29, 2026
+Redesigned on new technology.
+
+WHAT WAS ASKED
+Redesign the shell with new technology.
+
+THE NEW STACK
+Revision A was one file of vanilla DOM script. Revision B is rebuilt on
+React 18 + TypeScript, bundled by Vite:
+  - the window manager is real state, not DOM bookkeeping: every window
+    is a WinState (rect, minimized, maximized, z-order) in React;
+  - TypeScript types the registry, the window state and the add-on road;
+  - Vite builds the bundle to dist/ (package.json "build", pinned
+    versions, no lockfile).
+
+WHAT THE REDESIGN ADDS OVER REVISION A
+  - resizable windows from every edge and corner (A had none);
+  - edge-snap: drag a window to the top edge to maximise it, to a side
+    edge to snap it to that half, with an acrylic preview of the zone;
+  - focus and z-order as state, with inactive windows dimmed;
+  - an animated aurora wallpaper (two drifting blurred blobs, honouring
+    prefers-reduced-motion) under the same Windows 11 glass;
+  - Escape closes the Start menu; open and snap animations throughout.
+
+WHAT STAYED
+  - the Windows 11 face: Start menu with search, taskbar with the
+    running underline, clock and date, rounded mica windows;
+  - the KUJO add-on road (kujo-testers/ESSENCE-ADDON.md): iframe at
+    ?addon=1, kujo:context / kujo:ask out, kujo:ready / kujo:reply in,
+    address field in About, saved to localStorage. HONEST EDGE: the
+    address in the tester README still answers "no site here", so KUJO
+    has not replied yet; a live KUJO build in the field fixes it.
+  - the radio opens on boot, the way a desktop opens on its work.
+
+FILES
+  index.html                      Vite entry (mounts src/main.tsx)
+  src/  main.tsx, App.tsx, Window.tsx, Taskbar.tsx, StartMenu.tsx,
+        AboutPanel.tsx, BotPanel.tsx, apps.ts, styles.css
+  public/apps/cb-23-radio.html    the CB-23 radio (same URL as before)
+  public/the-essence-browser.html the house front door (same URL)
+  public/legacy-shell.html        revision A, still runnable
+
+CHECKED
+Published to the private preview; the build compiled clean. The page
+itself was not opened on screen — the user can check it with Run.
+
+REVISION C — BRIDGE, THE HOUSE AI, IN THE SHELL
+KUJO came out; BRIDGE (aarpotech1/bridge, born Roger — THE MERGE) came
+in, and not over a dead preview address but working:
+  - BRIDGE's own brain rides in the shell: its Library Mode engine
+    (bridge/layers/4-library/search.js) ported to TypeScript at
+    src/bridge/library.ts, no key, no network, no model;
+  - its eleven library shelves ride with the shell under
+    public/bridge/shelves/, plus a twelfth written for the house: the
+    shell's own design notes, so BRIDGE can speak about its house;
+  - the BRIDGE window (src/BridgePanel.tsx) loads the shelves, indexes
+    them, answers from them alone with the shelf, document and passage
+    each part came from, and marks UNPROVEN where they hold nothing;
+  - the port tightens the original retrieval floor: a question of one
+    or two content words must be matched whole, so "shell" alone cannot
+    carry "design this shell" off to a chemistry passage;
+  - About, the Start menu and the registry were rewritten around
+    BRIDGE; the KUJO add-on road is gone from the shell (it stands in
+    the kujo-testers repo, untouched).
+
+CHECKED (revision C, on screen)
+Boots clean into the radio, zero console errors; BRIDGE indexes 12
+shelves / 4004 passages; "Design this shell" answers from the design
+shelf with provenance lines; nonsense questions come back UNPROVEN.
+
+CORRECTIONS — Roger 2.0, appended Dec 29, 2026 (never silently rewritten)
+  1. The narrow-plate media query stood before the base .meterbox rule,
+     so the cascade ignored it; it now stands after the base rules and
+     the meter measures 128 px at window widths under 430 px, the
+     wordmark 15 px, with a 14 px clear gap — measured on screen.
+  2. The suggestion chips vanished after the first question; they now
+     stand at the foot of the conversation and stay usable.
+  3. Answer cards showed the shelves' markdown raw (** and `); they now
+     render bold and code as bold and code, built as React nodes so a
+     shelf cannot inject markup.
+  4. The bot window is signed Roger 2.0 — the house AI.
+
+REVISION D — ROGER 2.0'S REDESIGN, Dec 30, 2026
+  - About is redesigned as the design manifest: the shell shown as it
+    truly stands, its own seven layers, each with its scope (OWNER /
+    HOUSE / FOUNDATION) and its status — the way BRIDGE's panel shows
+    his stack. The laws are foundation, not furniture; the radio's
+    faceplate stays as drawn.
+  - The wallpaper carries the design plate, signed by Roger 2.0 and
+    dated, anchored above the taskbar.
+  - Roger's answer cards take a blue left accent rule.
+  - Checked on screen: boots clean, all seven cards render, the plate
+    reads whole, the accent rule is measured at 3 px. Correction of
+    this revision: the plate first sat behind the taskbar on phones;
+    now anchored above it.
+
+AARPOTECH — Richard Dale Medcoff Jr.
+Lead by integrity — we lead by design.

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a1730">
+<title>AARPOTECH House Shell — Windows 11</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --accent:#4cc2ff; --text:#f3f3f3; --muted:#c9c9c9;
+    --win-bg:rgba(38,38,40,.90); --win-solid:#1c1c1e; --win-line:rgba(255,255,255,.10);
+    --taskbar:rgba(28,28,32,.72); --menu:rgba(35,35,40,.86); --hm:rgba(255,255,255,.08); --hm2:rgba(255,255,255,.14);
+    --line:rgba(255,255,255,.10); --shadow:0 26px 60px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --accent:#005fb8; --text:#1a1a1a; --muted:#3d3d3d;
+      --win-bg:rgba(249,249,249,.92); --win-solid:#f7f7f7; --win-line:rgba(0,0,0,.10);
+      --taskbar:rgba(243,243,243,.78); --menu:rgba(249,249,249,.9); --hm:rgba(0,0,0,.055); --hm2:rgba(0,0,0,.09);
+      --line:rgba(0,0,0,.10); --shadow:0 22px 50px rgba(20,40,80,.22),0 2px 8px rgba(0,0,0,.12);
+    }
+  }
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a1730}
+  body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Inter,Roboto,sans-serif;color:var(--text);-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+
+  /* ---------- desktop ---------- */
+  #wall{position:fixed;inset:0;z-index:0;background:
+    radial-gradient(58% 46% at 28% 42%,rgba(56,120,220,.80),transparent 62%),
+    radial-gradient(48% 42% at 72% 58%,rgba(122,66,210,.58),transparent 66%),
+    radial-gradient(70% 60% at 50% 12%,rgba(0,170,255,.32),transparent 62%),
+    linear-gradient(160deg,#0a1730,#0b1c3e 42%,#070f22)}
+  @media (prefers-color-scheme: light){
+    #wall{background:
+      radial-gradient(58% 46% at 28% 42%,rgba(120,180,255,.9),transparent 62%),
+      radial-gradient(48% 42% at 72% 58%,rgba(180,150,255,.7),transparent 66%),
+      radial-gradient(70% 60% at 50% 12%,rgba(160,220,255,.6),transparent 62%),
+      linear-gradient(160deg,#dbe9ff,#bcd4f7 42%,#e8f1ff)}
+  }
+  #deskIcons{position:fixed;left:14px;top:18px;z-index:5;display:none;flex-direction:column;gap:10px}
+  @media(min-width:760px){#deskIcons{display:flex}}
+  .dicon{display:flex;flex-direction:column;align-items:center;gap:5px;width:88px;padding:8px 4px;border-radius:6px;font-size:11px;line-height:1.25;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .dicon:hover{background:rgba(255,255,255,.12)}
+  .dicon .tileIcon{width:42px;height:42px;font-size:15px}
+
+  /* ---------- windows ---------- */
+  #winlayer{position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom,0px));top:0;padding-top:env(safe-area-inset-top,0px);z-index:100;pointer-events:none}
+  .win{position:absolute;pointer-events:auto;display:flex;flex-direction:column;min-width:280px;min-height:180px;
+    background:var(--win-bg);border:1px solid var(--win-line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);
+    backdrop-filter:blur(42px) saturate(150%);-webkit-backdrop-filter:blur(42px) saturate(150%)}
+  .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0;border-left:0;border-right:0;border-top:0}
+  .win.min{display:none}
+  .titlebar{display:flex;align-items:center;gap:8px;height:34px;flex:0 0 auto;padding-left:10px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .wicon{width:16px;height:16px;border-radius:3px;display:grid;place-items:center;font-size:8px;font-weight:800;color:#fff;flex:0 0 auto}
+  .wtitle{flex:1;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wbuttons{display:flex;height:34px;flex:0 0 auto}
+  .wbtn{width:46px;height:34px;display:grid;place-items:center;border-radius:0;padding:0}
+  .wbtn:hover{background:var(--hm)}
+  .wbtn.close:hover{background:#c42b1c;color:#fff}
+  .i-min{width:10px;height:1px;background:currentColor;display:block}
+  .i-max{width:10px;height:10px;border:1px solid currentColor;border-radius:1px;display:block}
+  .i-close{width:11px;height:11px;position:relative;display:block}
+  .i-close:before,.i-close:after{content:"";position:absolute;left:0;top:5px;width:11px;height:1px;background:currentColor}
+  .i-close:before{transform:rotate(45deg)} .i-close:after{transform:rotate(-45deg)}
+  .wbody{flex:1;min-height:0;position:relative;background:var(--win-solid)}
+  .wbody>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .wbody .about{padding:18px 20px;overflow:auto;height:100%;font-size:13px;line-height:1.55}
+  .about h1{font-size:18px;margin:0 0 2px}
+  .about .sub{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+  .about h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+  .about p{margin:0 0 10px}
+  .about code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+  .about ul{margin:0;padding-left:18px}
+  .about li{margin-bottom:5px}
+  .field{display:flex;gap:8px;margin:8px 0 4px}
+  .field input{flex:1;min-width:0;font:inherit;font-size:12px;padding:9px 10px;border-radius:4px;border:1px solid var(--line);background:var(--hm);color:var(--text)}
+  .field button{padding:0 14px;border-radius:4px;background:var(--accent);color:#00121f;font-weight:700;font-size:12px}
+  /* bot window */
+  .botwrap{display:flex;flex-direction:column;height:100%}
+  .botbar{flex:0 0 auto;font-size:11.5px;padding:8px 12px;background:var(--hm);border-bottom:1px solid var(--line);color:var(--muted)}
+  .botwrap iframe{flex:1;min-height:0;width:100%;border:0;background:#000}
+
+  /* ---------- taskbar ---------- */
+  #taskbar{position:fixed;left:0;right:0;bottom:0;height:calc(48px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);z-index:9000;display:flex;align-items:center;justify-content:center;
+    background:var(--taskbar);border-top:1px solid var(--line);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%)}
+  .tbCenter{display:flex;align-items:center;gap:4px}
+  .tbBtn{width:44px;height:40px;border-radius:5px;display:grid;place-items:center;position:relative}
+  .tbBtn:hover{background:var(--hm)}
+  .tbBtn.on{background:var(--hm)}
+  .tbBtn.on:after{content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:var(--accent)}
+  .tbBtn .tileIcon{width:24px;height:24px;font-size:11px;border-radius:5px}
+  #startBtn .tileIcon{background:none;width:22px;height:22px}
+  .tbRight{position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;gap:6px}
+  .clock{text-align:right;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
+
+  /* ---------- start menu ---------- */
+  #start{position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(94vw,620px);max-height:min(78vh,660px);overflow:auto;
+    z-index:8000;background:var(--menu);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:16px 16px 0;
+    backdrop-filter:blur(42px) saturate(150%);-webkit-backdrop-filter:blur(42px) saturate(150%)}
+  #start.hidden{display:none}
+  #startSearch{width:100%;font:inherit;font-size:13px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--hm);color:var(--text);margin-bottom:14px}
+  .startSec{font-size:11px;font-weight:700;letter-spacing:.02em;margin:0 0 8px;color:var(--text)}
+  .startGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px}
+  @media(min-width:520px){.startGrid{grid-template-columns:repeat(6,1fr)}}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px;border-radius:6px;min-height:0}
+  .tile:hover{background:var(--hm)}
+  .tileIcon{width:36px;height:36px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em}
+  .tileName{font-size:11px;line-height:1.25;text-align:center}
+  .startList{display:flex;flex-direction:column;margin-bottom:8px}
+  .srow{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:5px;text-align:left;font-size:12.5px}
+  .srow:hover{background:var(--hm)}
+  .srow .tileIcon{width:28px;height:28px;font-size:11px;border-radius:5px}
+  .srow small{display:block;color:var(--muted);font-size:11px}
+  .startFoot{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px;padding:12px 18px;
+    background:var(--hm);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+  .who{display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(140deg,#4cc2ff,#2b6cd4);display:grid;place-items:center;font-size:12px;font-weight:800;color:#00121f}
+  .pbtn{width:36px;height:36px;border-radius:6px;font-size:16px;display:grid;place-items:center}
+  .pbtn:hover{background:var(--hm2)}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div id="deskIcons"></div>
+<div id="winlayer"></div>
+
+<div id="start" class="hidden" role="dialog" aria-label="Start">
+  <input id="startSearch" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off">
+  <div class="startSec" id="pinnedHead">Pinned</div>
+  <div class="startGrid" id="startGrid"></div>
+  <div class="startSec">House</div>
+  <div class="startList" id="startList"></div>
+  <div class="startFoot">
+    <div class="who"><span class="avatar">R</span><span>Captain Rick</span></div>
+    <button id="powerBtn" class="pbtn" title="Restart shell" aria-label="Restart shell">&#9211;</button>
+  </div>
+</div>
+
+<div id="taskbar">
+  <div class="tbCenter" id="tbCenter">
+    <button id="startBtn" class="tbBtn" aria-label="Start"></button>
+  </div>
+  <div class="tbRight"><div class="clock" id="clock"></div></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   AARPOTECH HOUSE SHELL — Windows 11
+   The shell the house programs run in. One file: a Windows 11 desktop,
+   windows for the programs, and KUJO (AARPOTECH's merged AI) wired in
+   over the add-on road in kujo-testers/ESSENCE-ADDON.md:
+   iframe at ?addon=1, kujo:context / kujo:ask out, kujo:ready / reply in.
+   ===================================================================== */
+
+var KUJO_KEY = 'aarpotech.house.kujo';
+var KUJO_DEFAULT = 'https://minty-moe-d9aw--preview.freemilk.app/';
+
+var APPS = {
+  cb23:    { name:'CB-23 Radio',      tile:'CB', color:'#c2571e', src:'apps/cb-23-radio.html',
+             desc:'27 MHz Class D, 23 channels, with the signal scanner' },
+  essence: { name:'Essence Browser',  tile:'Es', color:'#2b6cd4', src:'the-essence-browser.html',
+             desc:'the house front door, one file, no trackers' },
+  kujo:    { name:'KUJO',             tile:'K',  color:'#1f9d63', bot:true,
+             desc:'the merged AI — house designer over the add-on road' },
+  about:   { name:'About',            tile:'i',  color:'#5a5a66', panel:true,
+             desc:'this shell, its programs, the add-on address' }
+};
+var HOUSE = [
+  { app:'cb23',    name:'CB-23 Radio',     sub:'27 MHz Class D transceiver' },
+  { app:'essence', name:'Essence Browser', sub:'the house front door' },
+  { app:'kujo',    name:'KUJO',            sub:'the bot that designs this shell' },
+  { app:'about',   name:'About',           sub:'shell notes and the add-on address' },
+  { href:'https://github.com/aarpotech1', name:'AARPOTECH on GitHub', sub:'every house program', tile:'GH', color:'#24292f' }
+];
+
+var wins = {};      // id -> { el, app, min }
+var zTop = 100;
+
+/* ---------- helpers ---------- */
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function tileHtml(a){
+  return '<span class="tileIcon" style="background:' + a.color + '">' + esc(a.tile) + '</span>';
+}
+function kujoUrl(){
+  try{
+    var v = window.localStorage.getItem(KUJO_KEY);
+    return (v && /^https?:\/\//.test(v)) ? v : KUJO_DEFAULT;
+  }catch(e){ return KUJO_DEFAULT; }
+}
+function addonUrl(){
+  var u = kujoUrl();
+  return u + (u.indexOf('?') < 0 ? '?' : '&') + 'addon=1';
+}
+
+/* ---------- start menu and taskbar icons ---------- */
+function buildStart(){
+  var grid = el('startGrid'), list = el('startList'), tb = el('tbCenter');
+  var gridHtml = '', listHtml = '';
+
+  for (var id in APPS){
+    var a = APPS[id];
+    gridHtml += '<button class="tile" data-app="' + id + '" data-name="' + esc(a.name.toLowerCase()) + '">' +
+                tileHtml(a) + '<span class="tileName">' + esc(a.name) + '</span></button>';
+  }
+  grid.innerHTML = gridHtml;
+
+  HOUSE.forEach(function(h){
+    if (h.href){
+      listHtml += '<a class="srow" href="' + h.href + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +
+                  '<span class="tileIcon" style="background:' + h.color + '">' + esc(h.tile) + '</span>' +
+                  '<span>' + esc(h.name) + '<small>' + esc(h.sub) + '</small></span></a>';
+    } else {
+      listHtml += '<button class="srow" data-app="' + h.app + '">' + tileHtml(APPS[h.app]) +
+                  '<span>' + esc(h.name) + '<small>' + esc(h.sub) + '</small></span></button>';
+    }
+  });
+  list.innerHTML = listHtml;
+
+  /* Windows logo on the Start button */
+  el('startBtn').innerHTML =
+    '<span class="tileIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">' +
+    '<rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/>' +
+    '<rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></span>';
+
+  /* listeners: start menu items */
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest ? ev.target.closest('[data-app]') : null;
+    if (!t) return;
+    var id = t.getAttribute('data-app');
+    if (t.classList.contains('tbBtn') && wins[id] && !wins[id].min && t.classList.contains('on')){
+      minimize(id); return;
+    }
+    openApp(id);
+  });
+}
+
+/* ---------- taskbar app buttons (running apps) ---------- */
+function renderTaskbar(){
+  var tb = el('tbCenter');
+  var keep = el('startBtn');
+  /* remove old app buttons */
+  var olds = tb.querySelectorAll('.tbBtn[data-app]');
+  for (var i = 0; i < olds.length; i++) olds[i].remove();
+  if (keep) tb.appendChild(keep);
+  for (var id in wins){
+    var a = APPS[id]; if (!a) continue;
+    var b = document.createElement('button');
+    b.className = 'tbBtn on' + (wins[id].min ? '' : ' active');
+    b.setAttribute('data-app', id);
+    b.setAttribute('aria-label', a.name);
+    b.innerHTML = tileHtml(a);
+    tb.appendChild(b);
+  }
+}
+
+/* ---------- windows ---------- */
+function openApp(id){
+  var a = APPS[id]; if (!a) return;
+  closeStart();
+  if (a.panel){ openWin(id, 'About this shell'); return; }
+  if (a.bot){ openWin(id, 'KUJO — house designer'); return; }
+  openWin(id, a.name);
+}
+
+function openWin(id, title){
+  var a = APPS[id];
+  if (wins[id]){
+    if (wins[id].min){ wins[id].min = false; wins[id].el.classList.remove('min'); }
+    focusWin(id);
+    renderTaskbar();
+    return;
+  }
+  var w = document.createElement('div');
+  w.className = 'win';
+  w.setAttribute('role', 'dialog');
+  w.setAttribute('aria-label', title);
+
+  var narrow = window.innerWidth < 760;
+  if (narrow){
+    w.classList.add('max');
+  } else {
+    var W = Math.min(860, window.innerWidth - 160);
+    var H = Math.min(600, window.innerHeight - 130);
+    w.style.width = W + 'px'; w.style.height = H + 'px';
+    w.style.left = Math.round((window.innerWidth - W) / 2) + 'px';
+    w.style.top = Math.round(Math.max(14, (window.innerHeight - 48 - H) / 2)) + 'px';
+  }
+
+  w.innerHTML =
+    '<div class="titlebar"><span class="wicon" style="background:' + a.color + '">' + esc(a.tile) + '</span>' +
+    '<span class="wtitle">' + esc(title) + '</span>' +
+    '<div class="wbuttons">' +
+      '<button class="wbtn" data-w="min" aria-label="Minimize"><i class="i-min"></i></button>' +
+      '<button class="wbtn" data-w="max" aria-label="Maximize"><i class="i-max"></i></button>' +
+      '<button class="wbtn close" data-w="close" aria-label="Close"><i class="i-close"></i></button>' +
+    '</div></div><div class="wbody"></div>';
+
+  var body = w.querySelector('.wbody');
+  if (a.panel) body.innerHTML = aboutHtml();
+  else if (a.bot) body.innerHTML = botHtml();
+  else body.innerHTML = '<iframe src="' + esc(a.src) + '" title="' + esc(a.name) + '"></iframe>';
+
+  el('winlayer').appendChild(w);
+  wins[id] = { el: w, app: a, min: false };
+  focusWin(id);
+  wireWin(w, id);
+  if (a.bot) startBot(w);
+  if (a.panel) wireAbout(w);
+  renderTaskbar();
+}
+
+function wireWin(w, id){
+  var tb = w.querySelector('.titlebar');
+  w.addEventListener('pointerdown', function(){ focusWin(id); }, true);
+
+  w.querySelector('[data-w=min]').addEventListener('click', function(ev){ ev.stopPropagation(); minimize(id); });
+  w.querySelector('[data-w=max]').addEventListener('click', function(ev){ ev.stopPropagation(); toggleMax(id); });
+  w.querySelector('[data-w=close]').addEventListener('click', function(ev){ ev.stopPropagation(); closeWin(id); });
+
+  /* drag by title bar (floating windows only) */
+  tb.addEventListener('pointerdown', function(ev){
+    if (ev.target.closest('.wbtn')) return;
+    if (w.classList.contains('max')) return;
+    var r = w.getBoundingClientRect();
+    var ox = ev.clientX - r.left, oy = ev.clientY - r.top;
+    tb.setPointerCapture(ev.pointerId);
+    function move(e){
+      var x = Math.max(0, Math.min(window.innerWidth - 120, e.clientX - ox));
+      var y = Math.max(0, Math.min(window.innerHeight - 100, e.clientY - oy));
+      w.style.left = x + 'px'; w.style.top = y + 'px';
+    }
+    function up(e){
+      tb.removeEventListener('pointermove', move);
+      tb.removeEventListener('pointerup', up);
+    }
+    tb.addEventListener('pointermove', move);
+    tb.addEventListener('pointerup', up);
+  });
+}
+
+function focusWin(id){
+  var w = wins[id]; if (!w) return;
+  zTop += 1;
+  w.el.style.zIndex = String(zTop);
+}
+function minimize(id){
+  var w = wins[id]; if (!w) return;
+  w.min = true; w.el.classList.add('min');
+  renderTaskbar();
+}
+function toggleMax(id){
+  var w = wins[id]; if (!w) return;
+  w.el.classList.toggle('max');
+}
+function closeWin(id){
+  var w = wins[id]; if (!w) return;
+  w.el.remove(); delete wins[id];
+  renderTaskbar();
+}
+
+/* ---------- About panel ---------- */
+function aboutHtml(){
+  return '<div class="about">' +
+    '<h1>AARPOTECH House Shell</h1>' +
+    '<div class="sub">Windows 11 shell · revision A · one file</div>' +
+    '<p>The shell the house programs run in: a Windows 11 desktop, the programs as windows, and KUJO on the phone to design it. Every program opens from the Start menu and rides the taskbar while it is running.</p>' +
+    '<h2>Programs in the shell</h2><ul>' +
+    '<li><b>CB-23 Radio</b> — 27 MHz Class D transceiver, 23 channels, bench self-test and the signal scanner.</li>' +
+    '<li><b>Essence Browser</b> — the house front door, her own file, run beside the radio.</li>' +
+    '<li><b>KUJO</b> — the merged AI, loaded as an add-on and asked to design this shell.</li>' +
+    '</ul>' +
+    '<h2>KUJO add-on address</h2>' +
+    '<p>KUJO rides the add-on road written in <code>kujo-testers/ESSENCE-ADDON.md</code>: an iframe at <code>?addon=1</code>, context and questions by <code>postMessage</code>, answers on <code>kujo:reply</code>. Point it at a live KUJO build and the bot window works.</p>' +
+    '<div class="field"><input id="kujoUrl" type="url" value="' + esc(kujoUrl()) + '" aria-label="KUJO address">' +
+    '<button id="kujoSave">Save</button></div>' +
+    '<p style="color:var(--muted);font-size:11.5px">Built by Richard Dale Medcoff Jr., AARPOTECH. Lead by integrity — we lead by design.</p>' +
+    '</div>';
+}
+function wireAbout(w){
+  var inp = w.querySelector('#kujoUrl'), btn = w.querySelector('#kujoSave');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var v = (inp.value || '').trim();
+    if (!/^https?:\/\//.test(v)) v = KUJO_DEFAULT;
+    try{ window.localStorage.setItem(KUJO_KEY, v); }catch(e){}
+    if (wins.kujo){ closeWin('kujo'); }
+    openApp('kujo');
+  });
+}
+
+/* ---------- KUJO bot window ---------- */
+var BRIEF = 'You are KUJO, the house designer. Design this shell: a Windows 11 desktop that runs ' +
+  'the CB-23 radio and the Essence Browser as windows. Say what to put on the taskbar, what the ' +
+  'Start menu should carry, and how the radio window should open. Keep it to five lines.';
+
+var kujoReady = false;
+function botHtml(){
+  return '<div class="botwrap">' +
+    '<div class="botbar" id="botbar">Connecting to KUJO — ' + esc(addonUrl()) + '</div>' +
+    '<iframe id="kujoframe" title="KUJO add-on" src="' + esc(addonUrl()) + '" allow="microphone; camera"></iframe>' +
+    '</div>';
+}
+function startBot(w){
+  kujoReady = false;
+  var bar = w.querySelector('#botbar');
+  var frame = w.querySelector('#kujoframe');
+  var timer = setTimeout(function(){
+    if (kujoReady) return;
+    if (bar) bar.textContent = 'KUJO did not answer at ' + addonUrl() +
+      ' — that address is the one in the tester README; set a live one in About and reopen this window.';
+  }, 7000);
+  frame.addEventListener('load', function(){
+    /* the add-on answers kujo:ready when its own page is up */
+    setTimeout(function(){ if (!kujoReady && timer) { /* still waiting */ } }, 500);
+  });
+}
+
+window.addEventListener('message', function(ev){
+  var d = ev.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'kujo:ready'){
+    kujoReady = true;
+    var bar = document.getElementById('botbar');
+    if (bar) bar.textContent = 'KUJO is here. Brief sent: design this shell.';
+    var frame = document.getElementById('kujoframe');
+    if (frame && frame.contentWindow){
+      frame.contentWindow.postMessage({ type:'kujo:context', text: BRIEF }, '*');
+      frame.contentWindow.postMessage({ type:'kujo:ask', text:'Design this shell.' }, '*');
+    }
+  }
+  if (d.type === 'kujo:reply'){
+    var b = document.getElementById('botbar');
+    if (b) b.textContent = 'KUJO answered — read it in the add-on panel.';
+  }
+});
+
+/* ---------- Start menu ---------- */
+function openStart(){ el('start').classList.remove('hidden'); el('startSearch').focus(); }
+function closeStart(){ el('start').classList.add('hidden'); }
+function toggleStart(){ el('start').classList.contains('hidden') ? openStart() : closeStart(); }
+
+/* ---------- clock ---------- */
+function tickClock(){
+  var d = new Date();
+  var time = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+  var date = d.toLocaleDateString([], { month:'numeric', day:'numeric', year:'numeric' });
+  el('clock').innerHTML = '<div>' + esc(time) + '</div><div>' + esc(date) + '</div>';
+}
+
+/* ---------- desktop icons (wide screens) ---------- */
+function buildDeskIcons(){
+  var host = el('deskIcons');
+  var html = '';
+  ['cb23','essence','kujo'].forEach(function(id){
+    var a = APPS[id];
+    html += '<button class="dicon" data-app="' + id + '">' + tileHtml(a) + '<span>' + esc(a.name) + '</span></button>';
+  });
+  host.innerHTML = html;
+}
+
+/* ---------- boot ---------- */
+buildStart();
+buildDeskIcons();
+tickClock();
+setInterval(tickClock, 30000);
+
+el('startBtn').addEventListener('click', function(ev){ ev.stopPropagation(); toggleStart(); });
+el('startSearch').addEventListener('input', function(){
+  var q = this.value.trim().toLowerCase();
+  var tiles = el('startGrid').querySelectorAll('.tile');
+  for (var i = 0; i < tiles.length; i++){
+    var name = tiles[i].getAttribute('data-name') || '';
+    tiles[i].style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
+  }
+});
+el('powerBtn').addEventListener('click', function(){ window.location.reload(); });
+
+document.addEventListener('pointerdown', function(ev){
+  var s = el('start');
+  if (s.classList.contains('hidden')) return;
+  if (ev.target.closest('#start') || ev.target.closest('#startBtn')) return;
+  closeStart();
+}, true);
+
+/* the shell opens on the radio, the way a desktop opens on its work */
+window.addEventListener('load', function(){
+  setTimeout(function(){ openApp('cb23'); }, 120);
+});
+
+})();
+</script>
+</body>
+</html>
